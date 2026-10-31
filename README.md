@@ -40,6 +40,4 @@ OpenAPI: `api/openapi.json`.
 
 ## License
 
-CC0 1.0 Universal (public domain). See `LICENSE`.
-Scripture data: public-domain translations; per-translation verification
-in `verification/v2/translation-audit-20260920.md`.
+Code: MIT, see LICENSE. Scripture data: public-domain translations; per-translation verification in verification/v2/translation-audit-20260920.md.
