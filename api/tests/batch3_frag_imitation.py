@@ -38,6 +38,11 @@ SPOT_CHECKS = {
 
 TITLE_RE = re.compile(r"^Book (\d+), Chapter (\d+): ")
 
+# Days with no verse anchor (Nov 17, 2026 anchor pass): the row's text
+# supports no clear single verse, so anchor_ref stays empty. All other
+# days must carry an anchor.
+UNANCHORED_DAYS = frozenset({8, 11, 24, 48, 63, 78, 101, 102, 106, 111, 112})
+
 # (book, first_day, chapter_count)
 BOOKS = [(1, 1, 25), (2, 26, 12), (3, 38, 59), (4, 97, 18)]
 
@@ -76,7 +81,10 @@ def test_imitation_christ_days_no_gaps(client, auth):
         assert body["source"] == SOURCE
         assert body["morning"] is not None
         assert body["evening"] is None  # single (morning) entries only
-        assert body["morning"]["anchor_ref"] == ""
+        if day in UNANCHORED_DAYS:
+            assert body["morning"]["anchor_ref"] == ""
+        else:
+            assert body["morning"]["anchor_ref"].strip()
         assert body["morning"]["body"].strip()
         seen.append(body["day"])
     assert seen == list(range(1, ROW_COUNT + 1))

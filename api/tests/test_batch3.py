@@ -333,6 +333,10 @@ def test_my_utmost_day_367_absent(client, auth):
 PP_SOURCE = "practice_presence"
 PP_ROW_COUNT = 20  # Preface + 4 Conversations + 15 Letters
 
+# Days with no verse anchor (Nov 17, 2026 anchor pass): the row's text
+# supports no clear single verse, so anchor_ref stays empty.
+PP_UNANCHORED_DAYS = frozenset({1, 2, 4, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18})
+
 # Seeded spot-check days, drawn once with the batch seed.
 _pp_seed_rng = random.Random(20260920)
 PP_SEED_DAYS = sorted(_pp_seed_rng.sample(range(1, PP_ROW_COUNT + 1), 3))
@@ -380,7 +384,10 @@ def test_practice_presence_days_no_gaps(client, auth):
         assert body["source"] == PP_SOURCE
         assert body["morning"] is not None
         assert body["evening"] is None  # single (morning) entries only
-        assert body["morning"]["anchor_ref"] == ""
+        if day in PP_UNANCHORED_DAYS:
+            assert body["morning"]["anchor_ref"] == ""
+        else:
+            assert body["morning"]["anchor_ref"].strip()
         seen.append(body["day"])
     assert seen == list(range(1, PP_ROW_COUNT + 1))
 
@@ -396,6 +403,10 @@ def test_practice_presence_seeded_spot_checks(client, auth):
 # ---- from batch3_frag_imitation.py ----
 IC_SOURCE = "imitation_christ"
 IC_ROW_COUNT = 114  # Book 1: 25 + Book 2: 12 + Book 3: 59 + Book 4: 18
+
+# Days with no verse anchor (Nov 17, 2026 anchor pass): the row's text
+# supports no clear single verse, so anchor_ref stays empty.
+IC_UNANCHORED_DAYS = frozenset({8, 11, 24, 48, 63, 78, 101, 102, 106, 111, 112})
 
 # Seeded spot-check days, drawn once with the batch seed.
 _ic_seed_rng = random.Random(20260920)
@@ -457,7 +468,10 @@ def test_imitation_christ_days_no_gaps(client, auth):
         assert body["source"] == IC_SOURCE
         assert body["morning"] is not None
         assert body["evening"] is None  # single (morning) entries only
-        assert body["morning"]["anchor_ref"] == ""
+        if day in IC_UNANCHORED_DAYS:
+            assert body["morning"]["anchor_ref"] == ""
+        else:
+            assert body["morning"]["anchor_ref"].strip()
         assert body["morning"]["body"].strip()
         seen.append(body["day"])
     assert seen == list(range(1, IC_ROW_COUNT + 1))

@@ -396,7 +396,13 @@ app = FastAPI(
         "devotionals (Spurgeon, Daily Light), and Book of Common Prayer "
         "offices.\n\n"
         "All served text is public domain; per-translation rights metadata is "
-        "available at `GET /v1/translations`. Authenticate with a single API "
+        "available at `GET /v1/translations`. Bible place data is "
+        "OpenBible.info Bible Geocoding Data, CC BY 4.0 (see "
+        "`GET /v1/places/sources`); proper-name data is STEPBible TIPNR, "
+        "CC BY 4.0 (see `GET /v1/names/sources`); OpenBible topical "
+        "verse references are CC BY 4.0 (see `GET /v1/topics/sources`); "
+        "none of the three is public domain. "
+        "Authenticate with a single API "
         "key in the `X-API-Key` header."
     ),
     openapi_tags=[
@@ -413,128 +419,10 @@ app = FastAPI(
         },
         {
             "name": "study",
-            "description": "Public-domain study resources: commentaries, cross-references, devotionals, prayer offices, memory packs.",
+            "description": "Study resources: commentaries, cross-references, devotionals, prayer offices, memory packs, Bible places (OpenBible.info, CC BY 4.0), proper names (STEPBible TIPNR, CC BY 4.0), and OpenBible topical verse references (CC BY 4.0).",
         },
     ],
 )
-
-
-_LANDING_HTML = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phos - A Free Bible API</title>
-<meta name="description" content="Phos is a free Bible API: public-domain translations, verse study, interlinear original-language data, commentaries, cross-references, lexicons, and devotionals.">
-<style>
-:root { color-scheme: light; --navy:#2b2e6f; --ink:#1a1a2e; --muted:#5b5b70; --paper:#faf8f2; --gold:#c2a878; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-       line-height: 1.65; color: var(--ink); background: var(--paper); margin: 0; }
-.wrap { max-width: 860px; margin: 0 auto; padding: 72px 24px 48px; }
-.eyebrow { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: var(--navy); font-weight: 700; }
-h1 { font-size: 52px; margin: 10px 0 6px; color: var(--navy); letter-spacing: -1px; }
-.tagline { font-size: 22px; color: var(--ink); margin: 0 0 16px; font-weight: 500; }
-.lede { font-size: 17px; color: var(--muted); max-width: 640px; }
-.stats { display: flex; gap: 32px; flex-wrap: wrap; margin: 36px 0; padding: 24px 0;
-         border-top: 1px solid #e4ddcb; border-bottom: 1px solid #e4ddcb; }
-.stat b { display: block; font-size: 28px; color: var(--navy); }
-.stat span { font-size: 14px; color: var(--muted); }
-h2 { font-size: 24px; color: var(--navy); margin: 48px 0 8px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-.card { background: #fff; border: 1px solid #e9e2d0; border-radius: 12px; padding: 20px; }
-.card h3 { margin: 0 0 6px; font-size: 16px; color: var(--navy); }
-.card p { margin: 0; font-size: 14px; color: var(--muted); }
-.card code { font-size: 12px; background: #f1ecdd; padding: 1px 6px; border-radius: 4px; color: var(--navy); }
-pre { background: #1e1f3d; color: #e8e4d5; padding: 20px; border-radius: 12px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
-pre .c { color: #8a8fa8; }
-.btns { display: flex; gap: 12px; flex-wrap: wrap; margin: 40px 0 8px; }
-.btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none;
-       padding: 12px 28px; border-radius: 999px; font-size: 16px; font-weight: 600; }
-.btn.ghost { background: transparent; color: var(--navy); border: 2px solid var(--navy); }
-.auth { font-size: 14px; color: var(--muted); }
-.auth code { background: #f1ecdd; padding: 1px 6px; border-radius: 4px; color: var(--navy); }
-.footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid #e4ddcb;
-          font-size: 13px; color: #9a9aa8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.footer a { color: var(--muted); }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-<div class="eyebrow">Phos</div>
-<h1>A free Bible API</h1>
-<p class="tagline">Scripture text and study tools, through one simple API.</p>
-<p class="lede">Phos serves public-domain Bible translations and study resources over a clean REST
-interface. Look up any passage, compare translations, dig into the original Greek and Hebrew,
-and explore commentaries, cross-references, and devotionals - all with a single API key.</p>
-
-<div class="stats">
-<div class="stat"><b>17</b><span>translations</span></div>
-<div class="stat"><b>490,335</b><span>verses</span></div>
-<div class="stat"><b>8</b><span>commentary sources</span></div>
-<div class="stat"><b>Free</b><span>forever, no fees</span></div>
-</div>
-
-<h2>What you can build with it</h2>
-<div class="grid">
-<div class="card">
-<h3>Verse lookup</h3>
-<p>Fetch any verse, range, chapter, or multi-chapter passage in canonical order, in any of 17 translations.</p>
-<p><code>GET /v1/passage</code></p>
-</div>
-<div class="card">
-<h3>Intensive verse study</h3>
-<p>One call returns a verse in up to four translations, the key original-language words with meanings, top cross-references, commentary excerpts, related devotionals, and a prayer.</p>
-<p><code>GET /v1/verse-study/{book}/{chapter}/{verse}</code></p>
-</div>
-<div class="card">
-<h3>Original languages</h3>
-<p>Word-by-word interlinear Greek and Hebrew data with lexicon definitions (STEPBible, CC BY 4.0, fully attributed).</p>
-<p><code>GET /v1/interlinear/{book}/{chapter}/{verse}</code></p>
-</div>
-<div class="card">
-<h3>Study tools</h3>
-<p>Full-text search, commentaries, cross-references, Greek/Hebrew lexicons, dictionaries, topics, reading plans, verse of the day, and daily devotionals.</p>
-<p><code>GET /v1/search</code> <code>GET /v1/study</code> <code>GET /v1/word</code></p>
-</div>
-</div>
-
-<h2>Quick start</h2>
-<pre><span class="c"># Every request authenticates with your API key in the X-API-Key header.</span>
-curl -H "X-API-Key: YOUR_API_KEY" \
-  "/v1/passage?ref=John%203:16&amp;translation=BSB"</pre>
-<p class="auth">No accounts to create, no tracking, no fees. Free for personal and commercial use.</p>
-
-<div class="btns">
-<a class="btn" href="/docs">API reference</a>
-<a class="btn ghost" href="/privacy">Privacy policy</a>
-<a class="btn ghost" href="/terms">Terms of service</a>
-</div>
-
-<h2>Support Phos</h2>
-<p class="lede">Phos is free and always will be. If it deepens your study, a tip helps keep the servers running.</p>
-<script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
-<script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'G7L427ZGGR');kofiwidget2.draw();</script>
-
-<div class="footer">
-<span>&copy; 2026 Dexia Digi. Scripture text is in the public domain; study data is licensed as noted.</span>
-<span>Contact: <a href="mailto:dexiadigi@gmail.com">dexiadigi@gmail.com</a></span>
-</div>
-
-</div>
-</body>
-</html>
-"""
-
-
-@app.get(
-    "/",
-    include_in_schema=False,
-    summary="Landing page (no auth)",
-)
-def landing():
-    return HTMLResponse(_LANDING_HTML)
 
 
 @app.get(
@@ -554,6 +442,56 @@ def health() -> HealthResponse:
         translations=TRANSLATION_CODES,
         verse_count=db.total_verse_count(),
     )
+
+
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+def _legal_page(name: str) -> str:
+    return (_STATIC_DIR / f"{name}.html").read_text(encoding="utf-8")
+
+
+@app.get(
+    "/",
+    tags=["meta"],
+    summary="Product home page (no auth required)",
+    description=(
+        "A simple product page for Phos with links to the API reference, "
+        "privacy policy, and terms of service. "
+        "This endpoint does not require an API key."
+    ),
+    response_class=HTMLResponse,
+)
+def product_home() -> HTMLResponse:
+    return HTMLResponse(_legal_page("index"))
+
+
+@app.get(
+    "/privacy",
+    tags=["meta"],
+    summary="Privacy policy (no auth required)",
+    description=(
+        "The Phos privacy policy as an HTML page. "
+        "This endpoint does not require an API key."
+    ),
+    response_class=HTMLResponse,
+)
+def privacy_policy() -> HTMLResponse:
+    return HTMLResponse(_legal_page("privacy"))
+
+
+@app.get(
+    "/terms",
+    tags=["meta"],
+    summary="Terms of service (no auth required)",
+    description=(
+        "The Phos terms of service as an HTML page. "
+        "This endpoint does not require an API key."
+    ),
+    response_class=HTMLResponse,
+)
+def terms_of_service() -> HTMLResponse:
+    return HTMLResponse(_legal_page("terms"))
 
 
 @app.get(
@@ -843,19 +781,138 @@ def verse_of_day(
 # Topics and moods
 # --------------------------------------------------------------------------- #
 
+# --------------------------------------------------------------------------- #
+# OpenBible topical verses (Viz.Bible Phase 3, Nov 19, 2026): OpenBible.info
+# Topical Bible, CC BY 4.0, curated 77 topics only. Verse references
+# only, in community-vote order (best-voted first); vote counts and
+# scores are never served. No verse text is served from this source:
+# the text on openbible.info is ESV (copyrighted, Crossway).
+# NOTE: GET /v1/topics already serves the curated reading-plan topics,
+# so the OpenBible lookup rides on the same path as ?topic=<name>, and
+# GET /v1/topics/sources is registered BEFORE /v1/topics/{topic_id}
+# below so Starlette matches the static route first.
+# --------------------------------------------------------------------------- #
+
+_TOPICS_ATTRIBUTION = "Topical data: OpenBible.info (CC BY 4.0)."
+
+
+class OpenBibleTopicSourceRef(BaseModel):
+    id: str = Field(examples=["openbible_topical"])
+    title: str = Field(
+        examples=["OpenBible.info Topical Bible (curated 77 topics)"]
+    )
+    rights: str = Field(examples=["CC BY 4.0"])
+    attribution: str = Field(examples=[_TOPICS_ATTRIBUTION])
+
+
+class OpenBibleTopicVerse(BaseModel):
+    verse_ref: str = Field(examples=["Philippians 4:6-7"])
+    book: str = Field(examples=["Philippians"])
+    chapter: int = Field(examples=[4])
+    verse: int = Field(
+        examples=[6],
+        description="First verse of the reference (range start).",
+    )
+    end_chapter: int | None = Field(
+        default=None,
+        examples=[4],
+        description="Range end chapter; null for a single verse.",
+    )
+    end_verse: int | None = Field(
+        default=None,
+        examples=[7],
+        description="Range end verse; null for a single verse.",
+    )
+    source: OpenBibleTopicSourceRef
+
+
+class OpenBibleTopicsResponse(BaseModel):
+    topic: str = Field(examples=["anxiety"])
+    verses: list[OpenBibleTopicVerse] = Field(
+        description=(
+            "Verse references for the topic, best-voted first. Vote "
+            "counts and scores are not exposed; the order is the rank."
+        )
+    )
+    rights_note: str = Field(examples=[_TOPICS_ATTRIBUTION])
+
+
+class OpenBibleTopicsSourceInfo(BaseModel):
+    id: str = Field(examples=["openbible_topical"])
+    title: str = Field(
+        examples=["OpenBible.info Topical Bible (curated 77 topics)"]
+    )
+    rights: str = Field(examples=["CC BY 4.0"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["non-denominational"])
+    tradition_label: str = Field(examples=["Non-denominational reference"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[1112])
+
+
+def _openbible_topic_verse(row: dict) -> OpenBibleTopicVerse:
+    return OpenBibleTopicVerse(
+        verse_ref=row["verse_ref"],
+        book=row["book"],
+        chapter=row["chapter"],
+        verse=row["verse"],
+        end_chapter=row["end_chapter"],
+        end_verse=row["end_verse"],
+        source=OpenBibleTopicSourceRef(
+            id="openbible_topical",
+            title="OpenBible.info Topical Bible (curated 77 topics)",
+            rights="CC BY 4.0",
+            attribution=_TOPICS_ATTRIBUTION,
+        ),
+    )
+
+
 @app.get(
     "/v1/topics",
-    response_model=list[TopicSummary],
     tags=["topics"],
     summary="List curated topics",
     description=(
         "The curated topic list (peace, anxiety, gratitude, ...), each with "
         "its description and the moods it speaks to. Fetch a topic's verses "
-        "at GET /v1/topics/{topic_id}."
+        "at GET /v1/topics/{topic_id}. Pass ?topic=<name> instead for the "
+        "OpenBible topical verse references for one of the 77 curated "
+        "OpenBible topics (e.g. ?topic=anxiety): verse references only, "
+        "best-voted first, CC BY 4.0, no vote counts or scores, no verse "
+        "text."
     ),
     dependencies=[Depends(require_api_key)],
 )
-def list_topics() -> list[TopicSummary]:
+def list_topics(
+    topic: Annotated[
+        str | None,
+        Query(
+            description=(
+                "One of the 77 curated OpenBible topics, e.g. anxiety. "
+                "When present, returns that topic's OpenBible verse "
+                "references instead of the curated topic list."
+            ),
+            examples=["anxiety"],
+        ),
+    ] = None,
+) -> list[TopicSummary] | OpenBibleTopicsResponse:
+    if topic is not None:
+        if not topic.strip():
+            raise HTTPException(
+                status_code=400,
+                detail="Query parameter 'topic' must not be blank.",
+            )
+        rows = study.topics_for_topic(topic)
+        if not rows:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No OpenBible topic matching '{topic.strip()}'.",
+            )
+        return OpenBibleTopicsResponse(
+            topic=rows[0]["topic"],
+            verses=[_openbible_topic_verse(r) for r in rows],
+            rights_note=_TOPICS_ATTRIBUTION,
+        )
     return [
         TopicSummary(
             id=t["id"],
@@ -864,6 +921,36 @@ def list_topics() -> list[TopicSummary]:
             moods=t["moods"],
         )
         for t in _topics_data()["topics"]
+    ]
+
+
+@app.get(
+    "/v1/topics/sources",
+    response_model=list[OpenBibleTopicsSourceInfo],
+    tags=["study"],
+    summary="Topical source and rights",
+    description=(
+        "The topical data behind GET /v1/topics?topic=: OpenBible.info "
+        "Topical Bible, CC BY 4.0, curated 77 topics only, with its "
+        "attribution and the verse-reference count. Verse references "
+        "only; no ESV verse text was ingested."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_topics_sources() -> list[OpenBibleTopicsSourceInfo]:
+    return [
+        OpenBibleTopicsSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_topics_sources()
     ]
 
 
@@ -1154,6 +1241,11 @@ class StudySourceRef(BaseModel):
     id: str = Field(examples=["tsk"])
     title: str = Field(examples=["Treasury of Scripture Knowledge"])
     rights: str = Field(examples=["Public Domain"])
+    tradition: str | None = Field(default=None, examples=["non-denominational"])
+    tradition_label: str | None = Field(
+        default=None, examples=["Non-denominational evangelical reference"]
+    )
+    sensitivity: str | None = Field(default=None, examples=["general"])
 
 
 class StudyResponse(BaseModel):
@@ -1337,7 +1429,7 @@ def _commentary_source_or_400(source: str | None) -> str | None:
     description=(
         "The 'route here first' endpoint: the passage in full text, TSK "
         "cross-references per verse (capped at 25 per verse with a total "
-        "count), and commentary excerpts from all eight commentary sources "
+        "count), and commentary excerpts from all eighteen commentary sources "
         "whose ranges cover the reference (whole-chapter comments included). "
         "All study texts are public domain; per-source rights metadata is in "
         "`sources`."
@@ -1386,6 +1478,9 @@ def study_bundle(
                 id=sid,
                 title=srcs[sid]["title"],
                 rights=srcs[sid]["rights"],
+                tradition=srcs[sid].get("tradition"),
+                tradition_label=srcs[sid].get("tradition_label"),
+                sensitivity=srcs[sid].get("sensitivity"),
             )
             for sid in sorted(used)
             if sid in srcs
@@ -1405,9 +1500,10 @@ def study_bundle(
     description=(
         "Full-text commentary entries whose verse range covers the requested "
         "reference. A verse query also matches whole-chapter comments. "
-        "Omit `source` to search all eight commentaries "
+        "Omit `source` to search all eighteen commentaries "
         "(Matthew Henry, JFB, Barnes NT, Gill, Clarke, Calvin, "
-        "Keil & Delitzsch, Treasury of David)."
+        "Keil & Delitzsch, Treasury of David, Expositor's Greek Testament, "
+        "Poole, Barnes OT, Hodge on the Pauline Epistles, Ryle)."
     ),
     dependencies=[Depends(require_api_key)],
 )
@@ -1422,7 +1518,7 @@ def get_commentary(
     source: Annotated[
         str | None,
         Query(
-            description="Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david.",
+            description="Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david, egt, poole, barnes_ot, hodge_pauline, ryle.",
             examples=["matthew_henry"],
         ),
     ] = None,
@@ -1541,7 +1637,8 @@ def get_devotional(
         str,
         Query(
             description="Devotional source: spurgeon, daily_light, my_utmost, "
-                        "practice_presence, or imitation_christ.",
+                        "practice_presence, imitation_christ, or "
+                        "faiths_checkbook.",
             examples=["spurgeon"],
         ),
     ] = "spurgeon",
@@ -1741,6 +1838,16 @@ class DictionaryEntry(BaseModel):
         examples=["The eldest son of Amram and Jochebed, a daughter of Levi..."]
     )
     source: DictionarySourceRef
+    greek_term: str | None = Field(
+        default=None,
+        examples=["Ἀαρών"],
+        description=(
+            "Verified Greek headword, Abbott-Smith only (merged Nov 18, "
+            "2026 from fresh Tesseract grc OCR + djvu re-parse). Null for "
+            "every other dictionary source and for Abbott-Smith rows "
+            "whose Greek is still unverified."
+        ),
+    )
 
 
 class DictionaryResponse(BaseModel):
@@ -1756,7 +1863,325 @@ class DictionarySourceInfo(BaseModel):
     rights: str = Field(examples=["Public Domain"])
     rights_basis: str | None = Field(default=None)
     attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["evangelical"])
+    tradition_label: str = Field(
+        examples=["Evangelical, interdenominational (ed. James Orr)"]
+    )
+    sensitivity: str = Field(examples=["general"])
     entries: int = Field(examples=[9349])
+
+
+class SourceInfo(BaseModel):
+    id: str = Field(examples=["gill"])
+    kind: str = Field(examples=["commentary"])
+    title: str = Field(examples=["John Gill's Exposition of the Entire Bible (1763)"])
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    tradition: str = Field(examples=["baptist"])
+    tradition_label: str = Field(examples=["Baptist (Particular)"])
+    sensitivity: str = Field(examples=["general"])
+
+
+class EncyclopediaSourceRef(BaseModel):
+    id: str = Field(examples=["schaff_herzog_vol4"])
+    title: str = Field(
+        examples=["New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IV"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class EncyclopediaEntry(BaseModel):
+    term: str = Field(examples=["Eastern Church"])
+    text: str = Field(examples=["The Eastern Church..."])
+    source: EncyclopediaSourceRef
+
+
+class EncyclopediaResponse(BaseModel):
+    term: str = Field(examples=["Eastern Church"])
+    entries: list[EncyclopediaEntry]
+
+
+class EncyclopediaSourceInfo(BaseModel):
+    id: str = Field(examples=["schaff_herzog_vol4"])
+    work: str = Field(examples=["schaff_herzog"])
+    title: str = Field(
+        examples=["New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IV"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["reformed"])
+    tradition_label: str = Field(examples=["Reformed"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[829])
+
+
+# --------------------------------------------------------------------------- #
+# Places (Viz.Bible Phase 1, Nov 19, 2026): OpenBible.info Bible
+# Geocoding Data, CC BY 4.0. Coordinates are kept only for high /
+# medium confidence places; low-confidence places have null
+# coordinates, never a guessed point.
+# --------------------------------------------------------------------------- #
+
+
+class PlaceSourceRef(BaseModel):
+    id: str = Field(examples=["openbible_geo"])
+    title: str = Field(examples=["OpenBible.info Bible Geocoding Data"])
+    rights: str = Field(examples=["CC BY 4.0"])
+    attribution: str = Field(
+        examples=[
+            "Place data courtesy of OpenBible.info, licensed under CC BY 4.0."
+        ]
+    )
+
+
+class Place(BaseModel):
+    place_id: str = Field(examples=["a15257a"])
+    name: str = Field(examples=["Jerusalem"])
+    modern_name: str | None = Field(examples=["Jerusalem"])
+    latitude: float | None = Field(examples=[31.776667])
+    longitude: float | None = Field(examples=[35.234167])
+    confidence: str = Field(examples=["high"])
+    score: int | None = Field(
+        default=None,
+        examples=[1000],
+        description=(
+            "OpenBible adjusted identification score (1000 = certain). "
+            "Coordinates are kept only when score >= 300."
+        ),
+    )
+    place_type: str | None = Field(examples=["settlement"])
+    source: PlaceSourceRef
+
+
+class PlacesResponse(BaseModel):
+    verse: str | None = Field(default=None, examples=["John 3:16"])
+    name: str | None = Field(default=None, examples=["Jerusalem"])
+    places: list[Place]
+    rights_note: str = Field(
+        examples=[
+            "Place data courtesy of OpenBible.info, licensed under CC BY 4.0."
+        ]
+    )
+
+
+class PlacesSourceInfo(BaseModel):
+    id: str = Field(examples=["openbible_geo"])
+    title: str = Field(examples=["OpenBible.info Bible Geocoding Data"])
+    rights: str = Field(examples=["CC BY 4.0"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["non-denominational"])
+    tradition_label: str = Field(examples=["Non-denominational reference"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[1342])
+
+
+# --------------------------------------------------------------------------- #
+# Sermons, theology, synonyms (Direct-10, Nov 14, 2026)
+# --------------------------------------------------------------------------- #
+
+
+class SermonSourceRef(BaseModel):
+    id: str = Field(examples=["simeon"])
+    title: str = Field(
+        examples=["Charles Simeon, Horae Homileticae (21 vols., 1819-1833)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class SermonItem(BaseModel):
+    source: str = Field(examples=["simeon"])
+    source_title: str = Field(
+        examples=["Charles Simeon, Horae Homileticae (21 vols., 1819-1833)"]
+    )
+    ref_range: str = Field(examples=["Genesis 1:26"])
+    title: str | None = Field(examples=["Creation or Man"])
+    # Full text in /v1/sermons (mirrors /v1/commentary).
+    text: str = Field(examples=["..."])
+    truncated: bool = Field(examples=[False])
+    full_length: int = Field(examples=[7041])
+
+
+class SermonSourceInfo(BaseModel):
+    id: str = Field(examples=["simeon"])
+    title: str = Field(
+        examples=["Charles Simeon, Horae Homileticae (21 vols., 1819-1833)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["anglican"])
+    tradition_label: str = Field(examples=["Anglican (evangelical)"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[2340])
+
+
+class TheologySourceRef(BaseModel):
+    id: str = Field(examples=["fundamentals"])
+    title: str = Field(
+        examples=["The Fundamentals: A Testimony to the Truth (12 vols., 1910-1915)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class TheologyEntry(BaseModel):
+    title: str = Field(examples=["CHRIST AND CRITICISM"])
+    volume: str | None = Field(default=None, examples=["1"])
+    text: str = Field(examples=["..."])
+    source: TheologySourceRef
+
+
+class TheologyResponse(BaseModel):
+    q: str = Field(examples=["criticism"])
+    entries: list[TheologyEntry]
+
+
+class TheologySourceInfo(BaseModel):
+    id: str = Field(examples=["fundamentals"])
+    title: str = Field(
+        examples=["The Fundamentals: A Testimony to the Truth (12 vols., 1910-1915)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["evangelical"])
+    tradition_label: str = Field(
+        examples=["Evangelical (American fundamentalist, multi-author)"]
+    )
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[102])
+
+
+class SynonymSourceRef(BaseModel):
+    id: str = Field(examples=["trench_synonyms"])
+    title: str = Field(
+        examples=["Richard Chenevix Trench, Synonyms of the New Testament (1901)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class SynonymEntry(BaseModel):
+    term: str = Field(examples=["§ xii. agapao / phileo — love"])
+    text: str = Field(examples=["We have made no attempt to discriminate ..."])
+    source: SynonymSourceRef
+
+
+class SynonymResponse(BaseModel):
+    term: str = Field(examples=["agapao"])
+    entries: list[SynonymEntry]
+
+
+class SynonymSourceInfo(BaseModel):
+    id: str = Field(examples=["trench_synonyms"])
+    title: str = Field(
+        examples=["Richard Chenevix Trench, Synonyms of the New Testament (1901)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["anglican"])
+    tradition_label: str = Field(examples=["Anglican (linguistic reference)"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[107])
+
+
+# Church Fathers and creeds (CCEL-16, Nov 16, 2026)
+# --------------------------------------------------------------------------- #
+
+
+class FathersSourceRef(BaseModel):
+    id: str = Field(examples=["anf"])
+    title: str = Field(
+        examples=["The Ante-Nicene Fathers, English (10 vols., 1885-1886)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class FathersEntry(BaseModel):
+    title: str = Field(
+        examples=[
+            "The City of God, Book I — Chapter 1 — Of the Adversaries of the "
+            "Name of Christ, Whom the Barbarians for Christ's Sake Spared "
+            "When They Stormed the City"
+        ]
+    )
+    volume: str | None = Field(
+        default=None, examples=["NPNF Series I, Vol. II"]
+    )
+    text: str = Field(examples=["..."])
+    source: FathersSourceRef
+
+
+class FathersResponse(BaseModel):
+    q: str = Field(examples=["City of God"])
+    entries: list[FathersEntry]
+
+
+class FathersSourceInfo(BaseModel):
+    id: str = Field(examples=["anf"])
+    title: str = Field(
+        examples=["The Ante-Nicene Fathers, English (10 vols., 1885-1886)"]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["non-denominational"])
+    tradition_label: str = Field(
+        examples=["Early Church (ante-Nicene Fathers)"]
+    )
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[6770])
+
+
+class CreedsSourceRef(BaseModel):
+    id: str = Field(examples=["westminster"])
+    title: str = Field(
+        examples=[
+            "The Westminster Standards: Confession of Faith (1647) + Larger "
+            "and Shorter Catechisms"
+        ]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    attribution: str | None = Field(default=None)
+
+
+class CreedsEntry(BaseModel):
+    title: str = Field(
+        examples=["Q. 100: What special things are we to consider in the ten commandments?"]
+    )
+    volume: str | None = Field(default=None, examples=["Larger Catechism"])
+    text: str = Field(examples=["..."])
+    source: CreedsSourceRef
+
+
+class CreedsResponse(BaseModel):
+    q: str = Field(examples=["ten commandments"])
+    entries: list[CreedsEntry]
+
+
+class CreedsSourceInfo(BaseModel):
+    id: str = Field(examples=["westminster"])
+    title: str = Field(
+        examples=[
+            "The Westminster Standards: Confession of Faith (1647) + Larger "
+            "and Shorter Catechisms"
+        ]
+    )
+    rights: str = Field(examples=["Public Domain"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["presbyterian"])
+    tradition_label: str = Field(
+        examples=["Presbyterian (Westminster Standards)"]
+    )
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[336])
 
 
 def _word_number_or_400(value: str) -> str:
@@ -1839,6 +2264,15 @@ class InterlinearWord(BaseModel):
     gloss: str | None = Field(default=None, examples=["in/on/among"])
     strongs: str | None = Field(default=None, examples=["G1722"])
     morphology: str | None = Field(default=None, examples=["PREP"])
+    morphology_gloss: str | None = Field(
+        default=None,
+        examples=["Preposition"],
+        description=(
+            "Plain-words expansion of `morphology` from the STEPBible "
+            "morphology code tables (TEHMC/TEGMC, CC BY 4.0); null when "
+            "the code has no expansion."
+        ),
+    )
     lemma: str | None = Field(default=None, examples=["ἐν"])
 
 
@@ -1877,7 +2311,7 @@ class InterlinearResponse(BaseModel):
     sources: list[InterlinearSourceRef]
 
 
-def _interlinear_word(r: dict) -> InterlinearWord:
+def _interlinear_word(r: dict, gloss: str | None = None) -> InterlinearWord:
     return InterlinearWord(
         position=r["position"],
         word=r["word"],
@@ -1885,8 +2319,31 @@ def _interlinear_word(r: dict) -> InterlinearWord:
         gloss=r["gloss"],
         strongs=r["strongs"],
         morphology=r["morphology"],
+        morphology_gloss=gloss,
         lemma=r["lemma"],
     )
+
+
+def _morphology_gloss_map(testament: str | None):
+    """(full, brief) morphology maps for a testament, or (None, None).
+
+    Loaded once per interlinear request; the gloss itself is computed
+    per word by study.gloss_morphology.
+    """
+    if testament not in ("OT", "NT"):
+        return None, None
+    return study.get_morphology_maps(testament)
+
+
+def _gloss_for(
+    morphology: str | None,
+    full: dict | None,
+    brief: dict | None,
+    testament: str | None,
+) -> str | None:
+    if full is None or brief is None or testament is None:
+        return None
+    return study.gloss_morphology(morphology, full, brief, testament)
 
 
 @app.get(
@@ -1932,6 +2389,7 @@ def get_interlinear(
             "(Greek) or the Leningrad Codex (Hebrew); only variant-tradition "
             "readings are available, grouped by manuscript tradition."
         )
+    full, brief = _morphology_gloss_map(data["testament"])
     return InterlinearResponse(
         book=data["book"],
         chapter=data["chapter"],
@@ -1939,11 +2397,25 @@ def get_interlinear(
         testament=data["testament"],
         reading=data["reading"],
         note=note,
-        words=[_interlinear_word(r) for r in data["words"]],
+        words=[
+            _interlinear_word(
+                r,
+                _gloss_for(r["morphology"], full, brief, data["testament"]),
+            )
+            for r in data["words"]
+        ],
         variants=[
             InterlinearVariantGroup(
                 kind=g["kind"],
-                words=[_interlinear_word(r) for r in g["words"]],
+                words=[
+                    _interlinear_word(
+                        r,
+                        _gloss_for(
+                            r["morphology"], full, brief, data["testament"]
+                        ),
+                    )
+                    for r in g["words"]
+                ],
             )
             for g in data["variants"]
         ],
@@ -1977,6 +2449,14 @@ class VerseStudyKeyWord(BaseModel):
     strongs: str = Field(examples=["G25"])
     gloss: str = Field(examples=["to love"])
     morphology: str = Field(examples=["V-AAI-3S"])
+    morphology_gloss: str | None = Field(
+        default=None,
+        examples=["Verb Aorist Active Indicative 3rd Singular"],
+        description=(
+            "Plain-words expansion of `morphology` from the STEPBible "
+            "morphology code tables (TEHMC/TEGMC, CC BY 4.0)."
+        ),
+    )
     lemma: str | None = Field(examples=["ἀγαπάω"])
     definition: str = Field(examples=["to love (in a social or moral sense)"])
     definition_source: str = Field(examples=["step_tbesg"])
@@ -2384,7 +2864,7 @@ def _verse_study_rights_note(
         "One-call composite for a single verse: the verse in up to four "
         "translations, the most important original-language words with "
         "their meanings, the top cross-references, commentary excerpts "
-        "from all eight commentary sources, devotionals anchored to the "
+        "from all eighteen commentary sources, devotionals anchored to the "
         "verse (or nearby), and a related prayer from the Book of Common "
         "Prayer. Interlinear word data: STEPBible TAGNT/TAHOT and STEPBible "
         "lexicon definitions are used under CC BY 4.0 "
@@ -2493,6 +2973,9 @@ def verse_study(
     key_words: list[VerseStudyKeyWord] = []
     key_words_note: str | None = None
     definition_sources: list[str] = []
+    # NOTE: the maps are named morph_full / morph_brief, NOT full /
+    # brief: `brief` is this endpoint's query parameter (bool).
+    morph_full, morph_brief = _morphology_gloss_map(testament)
     if interlinear["words"]:
         for row in interlinear["words"]:
             if not _is_key_word(row["morphology"], testament):
@@ -2511,6 +2994,9 @@ def verse_study(
                     strongs=strongs,
                     gloss=row["gloss"],
                     morphology=row["morphology"],
+                    morphology_gloss=_gloss_for(
+                        row["morphology"], morph_full, morph_brief, testament
+                    ),
                     lemma=row["lemma"],
                     definition=definition,
                     definition_source=def_source,
@@ -2554,11 +3040,18 @@ def verse_study(
     sources: list[StudySourceRef] = []
     seen_sources: set[str] = set()
 
-    def add_source(source_id: str, title: str, rights: str) -> None:
+    def add_source(source_id: str, title: str, rights: str, row: dict | None = None) -> None:
         if source_id not in seen_sources:
             seen_sources.add(source_id)
             sources.append(
-                StudySourceRef(id=source_id, title=title, rights=rights)
+                StudySourceRef(
+                    id=source_id,
+                    title=title,
+                    rights=rights,
+                    tradition=(row or {}).get("tradition"),
+                    tradition_label=(row or {}).get("tradition_label"),
+                    sensitivity=(row or {}).get("sensitivity"),
+                )
             )
 
     for code in codes:
@@ -2569,24 +3062,32 @@ def verse_study(
             interlinear_id,
             srcs[interlinear_id]["title"],
             srcs[interlinear_id]["rights"],
+            srcs[interlinear_id],
         )
     for source_id in definition_sources:
         if source_id in srcs:
             add_source(
-                source_id, srcs[source_id]["title"], srcs[source_id]["rights"]
+                source_id,
+                srcs[source_id]["title"],
+                srcs[source_id]["rights"],
+                srcs[source_id],
             )
-    add_source("tsk", srcs["tsk"]["title"], srcs["tsk"]["rights"])
+    add_source("tsk", srcs["tsk"]["title"], srcs["tsk"]["rights"], srcs["tsk"])
     for item in commentaries:
         if item.source in srcs:
             add_source(
                 item.source,
                 srcs[item.source]["title"],
                 srcs[item.source]["rights"],
+                srcs[item.source],
             )
     for dev in devotionals:
         if dev.source in srcs:
             add_source(
-                dev.source, srcs[dev.source]["title"], srcs[dev.source]["rights"]
+                dev.source,
+                srcs[dev.source]["title"],
+                srcs[dev.source]["rights"],
+                srcs[dev.source],
             )
     if prayer is not None and prayer.edition in srcs:
         add_source(
@@ -2702,6 +3203,7 @@ def _dictionary_entry(row: dict) -> DictionaryEntry:
             rights=row["source_rights"],
             attribution=row["source_attribution"],
         ),
+        greek_term=row.get("greek_term"),
     )
 
 
@@ -2712,9 +3214,11 @@ def _dictionary_entry(row: dict) -> DictionaryEntry:
     summary="Dictionary sources and rights",
     description=(
         "Every Bible dictionary behind /v1/dictionary: entry counts plus the "
-        "rights metadata each source requires. All four are public domain: "
-        "Easton's (1897), ISBE 1915, Nave's Topical Bible (1896), and "
-        "Torrey's New Topical Textbook (1897)."
+        "rights metadata each source requires, plus the tradition label "
+        "for each source. All seven are public domain: Easton's (1897), "
+        "Hitchcock's (1869), ISBE 1915, Nave's Topical Bible (1896), "
+        "Smith's (1884), Torrey's New Topical Textbook (1897), and "
+        "Webster's (1913)."
     ),
     dependencies=[Depends(require_api_key)],
 )
@@ -2726,9 +3230,44 @@ def list_dictionary_sources() -> list[DictionarySourceInfo]:
             rights=r["rights"],
             rights_basis=r["rights_basis"],
             attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
             entries=r["entries"],
         )
         for r in study.get_dictionary_sources()
+    ]
+
+
+@app.get(
+    "/v1/sources",
+    response_model=list[SourceInfo],
+    tags=["study"],
+    summary="All study sources with tradition labels",
+    description=(
+        "Every study resource behind the API, with its tradition label "
+        "and sensitivity: general, opt-in (Catholic devotionals, Anglican "
+        "liturgy), context-only (Jewish reference shelf and Jewish "
+        "Encyclopedia, background only), "
+        "or secular (Webster 1913, vocabulary only). Labels describe the "
+        "author's or editor's tradition, or the character of the work "
+        "for non-doctrinal references."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_sources() -> list[SourceInfo]:
+    return [
+        SourceInfo(
+            id=r["source_id"],
+            kind=r["kind"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+        )
+        for r in study.get_sources()
     ]
 
 
@@ -2740,7 +3279,11 @@ def list_dictionary_sources() -> list[DictionarySourceInfo]:
     description=(
         "Dictionary entries for one term (e.g. Aaron, Faith; case-insensitive). "
         "Omit `source` to get entries from every dictionary that has the term. "
-        "Every entry carries its source's rights metadata."
+        "Every entry carries its source's rights metadata. Abbott-Smith "
+        "entries also match on their verified Greek headword: a query in "
+        "real Greek (e.g. Ἀαρών, with or without accents, any case) finds "
+        "the entry, and the response carries `greek_term` (null for other "
+        "sources and for Abbott-Smith rows whose Greek is unverified)."
     ),
     dependencies=[Depends(require_api_key)],
 )
@@ -2779,4 +3322,1035 @@ def get_dictionary(
     return DictionaryResponse(
         term=term.strip(),
         entries=[_dictionary_entry(r) for r in rows],
+    )
+
+
+_PLACES_ATTRIBUTION = (
+    "Place data courtesy of OpenBible.info, licensed under CC BY 4.0."
+)
+
+
+def _place(row: dict) -> Place:
+    return Place(
+        place_id=row["place_id"],
+        name=row["name"],
+        modern_name=row["modern_name"],
+        latitude=row["latitude"],
+        longitude=row["longitude"],
+        confidence=row["confidence"],
+        score=row["score"],
+        place_type=row["place_type"],
+        source=PlaceSourceRef(
+            id="openbible_geo",
+            title="OpenBible.info Bible Geocoding Data",
+            rights="CC BY 4.0",
+            attribution=_PLACES_ATTRIBUTION,
+        ),
+    )
+
+
+@app.get(
+    "/v1/places/sources",
+    response_model=list[PlacesSourceInfo],
+    tags=["study"],
+    summary="Place source and rights",
+    description=(
+        "The Bible place data behind /v1/places: OpenBible.info Bible "
+        "Geocoding Data, CC BY 4.0, with its attribution and the place "
+        "count. No ODbL geometry was ingested."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_places_sources() -> list[PlacesSourceInfo]:
+    return [
+        PlacesSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_places_sources()
+    ]
+
+
+@app.get(
+    "/v1/places",
+    response_model=PlacesResponse,
+    tags=["study"],
+    summary="Bible places by verse or by name",
+    description=(
+        "Places named in one verse (?verse=John 3:16), or places whose "
+        "ancient or modern name contains the query (?name=Jerusalem). "
+        "Pass exactly one of `verse` and `name`. A verse range resolves "
+        "to its first verse. Coordinates are present only for high and "
+        "medium confidence identifications (OpenBible score >= 300); "
+        "low-confidence places return null coordinates, never a guessed "
+        "point. Disambiguated names print as stored (Bethlehem 1 is the "
+        "Judean Bethlehem, Bethlehem 2 the Galilean one), so prefer "
+        "?verse= when the verse is known. Every place carries its "
+        "CC BY 4.0 source and attribution."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_places(
+    verse: Annotated[
+        str | None,
+        Query(
+            description="One verse reference, e.g. John 3:16.",
+            examples=["John 3:16"],
+        ),
+    ] = None,
+    name: Annotated[
+        str | None,
+        Query(
+            description="Place name or part of one, e.g. Jerusalem.",
+            examples=["Jerusalem"],
+        ),
+    ] = None,
+) -> PlacesResponse:
+    if (verse is None) == (name is None):
+        raise HTTPException(
+            status_code=400,
+            detail="Pass exactly one of 'verse' and 'name'.",
+        )
+    if verse is not None:
+        parsed = _parse_or_400(verse, "KJV")
+        chapter, first_verse, _last = parsed.spans[0]
+        rows = study.places_for_verse(parsed.book, chapter, first_verse)
+        if not rows:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No places named in '{parsed.display}'.",
+            )
+        return PlacesResponse(
+            verse=parsed.display,
+            places=[_place(r) for r in rows],
+            rights_note=_PLACES_ATTRIBUTION
+            + " Low-confidence places have null coordinates.",
+        )
+    if not name.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'name' must not be blank.",
+        )
+    rows = study.lookup_places(name)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No place matching '{name.strip()}'.",
+        )
+    return PlacesResponse(
+        name=name.strip(),
+        places=[_place(r) for r in rows],
+        rights_note=_PLACES_ATTRIBUTION
+        + " Low-confidence places have null coordinates.",
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Proper names (Viz.Bible Phase 2, Nov 19, 2026): STEPBible TIPNR
+# (Translators Individualised Proper Names), CC BY 4.0. Structured
+# data only: name forms, Strong numbers, exhaustive verse references,
+# family links. The AI-written brief / short / article descriptions
+# were NOT ingested and are never served.
+# --------------------------------------------------------------------------- #
+
+_NAMES_ATTRIBUTION = (
+    "Proper names: STEP Bible (www.STEPBible.org), CC BY 4.0."
+)
+
+
+class NameSourceRef(BaseModel):
+    id: str = Field(examples=["step_tipnr"])
+    title: str = Field(
+        examples=[
+            "STEPBible TIPNR (Translators Individualised Proper Names "
+            "with all References)"
+        ]
+    )
+    rights: str = Field(examples=["CC BY 4.0"])
+    attribution: str = Field(examples=[_NAMES_ATTRIBUTION])
+
+
+class ProperName(BaseModel):
+    name_id: str = Field(examples=["Aaron@Exo.4.14-Heb=H0175"])
+    name: str = Field(examples=["Aaron"])
+    kind: str = Field(
+        examples=["person"],
+        description="person, place, thing, or place+person.",
+    )
+    strong_numbers: list[str] = Field(examples=[["G0002", "H0175"]])
+    name_forms: list[str] = Field(examples=[["Aaron"]])
+    family_links: dict = Field(
+        examples=[
+            {
+                "parents": ["Amram@Exo.6.18-1Ch", "Jochebed@Exo.6.20-Num"],
+                "siblings": ["Moses@Exo.2.10-Rev", "Miriam@Exo.15.20-Mic"],
+                "partners": ["Elisheba@Exo.6.23"],
+                "offspring": ["Nadab@Exo.6.23-1Ch"],
+            }
+        ],
+        description=(
+            "Parents, siblings, partners, offspring for people; founder "
+            "and people living there for places. Values are TIPNR "
+            "UnifiedNames (name@first-ref=Strong), not prose."
+        ),
+    )
+    openbible_name: str | None = Field(
+        default=None,
+        examples=["Bethlehem_1"],
+        description=(
+            "TIPNR place's OpenBible name, for joining to the Phase 1 "
+            "places table; null for people and things."
+        ),
+    )
+    geo_area: str | None = Field(default=None, examples=["Tribe of Judah"])
+    tribe_nation: str | None = Field(default=None, examples=["Tribe of Levi"])
+    source: NameSourceRef
+
+
+class NamesResponse(BaseModel):
+    verse: str | None = Field(default=None, examples=["Exodus 4:14"])
+    name: str | None = Field(default=None, examples=["Aaron"])
+    names: list[ProperName]
+    rights_note: str = Field(examples=[_NAMES_ATTRIBUTION])
+
+
+class NamesSourceInfo(BaseModel):
+    id: str = Field(examples=["step_tipnr"])
+    title: str = Field(
+        examples=[
+            "STEPBible TIPNR (Translators Individualised Proper Names "
+            "with all References)"
+        ]
+    )
+    rights: str = Field(examples=["CC BY 4.0"])
+    rights_basis: str | None = Field(default=None)
+    attribution: str | None = Field(default=None)
+    tradition: str = Field(examples=["non-denominational"])
+    tradition_label: str = Field(examples=["Non-denominational reference"])
+    sensitivity: str = Field(examples=["general"])
+    entries: int = Field(examples=[4237])
+
+
+def _proper_name(row: dict) -> ProperName:
+    return ProperName(
+        name_id=row["name_id"],
+        name=row["name"],
+        kind=row["kind"],
+        strong_numbers=row["strong_numbers"],
+        name_forms=row["name_forms"],
+        family_links=row["family_links"],
+        openbible_name=row["openbible_name"],
+        geo_area=row["geo_area"],
+        tribe_nation=row["tribe_nation"],
+        source=NameSourceRef(
+            id="step_tipnr",
+            title="STEPBible TIPNR (Translators Individualised Proper "
+            "Names with all References)",
+            rights="CC BY 4.0",
+            attribution=_NAMES_ATTRIBUTION,
+        ),
+    )
+
+
+@app.get(
+    "/v1/names/sources",
+    response_model=list[NamesSourceInfo],
+    tags=["study"],
+    summary="Proper-name source and rights",
+    description=(
+        "The proper-name data behind /v1/names: STEPBible TIPNR, "
+        "CC BY 4.0, with its attribution and the name count. Only the "
+        "structured part was ingested (name forms, Strong numbers, "
+        "verse references, family links); the AI-written descriptions "
+        "were excluded."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_names_sources() -> list[NamesSourceInfo]:
+    return [
+        NamesSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_names_sources()
+    ]
+
+
+@app.get(
+    "/v1/names",
+    response_model=NamesResponse,
+    tags=["study"],
+    summary="Bible proper names by verse or by name",
+    description=(
+        "Proper names (individual people, places, things) named in one "
+        "verse (?verse=Exodus 4:14), or names whose name or name form "
+        "contains the query (?name=Aaron). Pass exactly one of `verse` "
+        "and `name`. A verse range resolves to its first verse. Each "
+        "name carries its kind, Strong numbers, name forms, family "
+        "links (parents, siblings, partners, offspring for people), "
+        "and its CC BY 4.0 source and attribution. No prose "
+        "descriptions are served: TIPNR's brief / short / article "
+        "descriptions were not ingested."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_names(
+    verse: Annotated[
+        str | None,
+        Query(
+            description="One verse reference, e.g. Exodus 4:14.",
+            examples=["Exodus 4:14"],
+        ),
+    ] = None,
+    name: Annotated[
+        str | None,
+        Query(
+            description="Proper name or part of one, e.g. Aaron.",
+            examples=["Aaron"],
+        ),
+    ] = None,
+) -> NamesResponse:
+    if (verse is None) == (name is None):
+        raise HTTPException(
+            status_code=400,
+            detail="Pass exactly one of 'verse' and 'name'.",
+        )
+    if verse is not None:
+        parsed = _parse_or_400(verse, "KJV")
+        chapter, first_verse, _last = parsed.spans[0]
+        rows = study.names_for_verse(parsed.book, chapter, first_verse)
+        if not rows:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No proper names in '{parsed.display}'.",
+            )
+        return NamesResponse(
+            verse=parsed.display,
+            names=[_proper_name(r) for r in rows],
+            rights_note=_NAMES_ATTRIBUTION,
+        )
+    if not name.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'name' must not be blank.",
+        )
+    rows = study.lookup_names(name)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No proper name matching '{name.strip()}'.",
+        )
+    return NamesResponse(
+        name=name.strip(),
+        names=[_proper_name(r) for r in rows],
+        rights_note=_NAMES_ATTRIBUTION,
+    )
+
+
+def _encyclopedia_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source in study.ENCYCLOPEDIA_WORKS:
+        return source
+    valid_ids = {r["source_id"] for r in study.get_encyclopedia_sources()}
+    if source not in valid_ids:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown encyclopedia source '{source}'. "
+            f"Valid sources: {', '.join(sorted(valid_ids))}, "
+            f"or a work: {', '.join(study.ENCYCLOPEDIA_WORKS)}.",
+        )
+    return source
+
+
+def _encyclopedia_entry(row: dict) -> EncyclopediaEntry:
+    return EncyclopediaEntry(
+        term=row["term"],
+        text=row["text"],
+        source=EncyclopediaSourceRef(
+            id=row["source_id"],
+            title=row["source_title"],
+            rights=row["source_rights"],
+            attribution=row["source_attribution"],
+        ),
+    )
+
+
+@app.get(
+    "/v1/encyclopedia/sources",
+    response_model=list[EncyclopediaSourceInfo],
+    tags=["study"],
+    summary="Encyclopedia sources and rights",
+    description=(
+        "Every encyclopedia volume behind /v1/encyclopedia: entry counts plus "
+        "the rights metadata each source requires. Four public-domain works, "
+        "35 per-volume sources: Sanford's Concise Cyclopedia of Religious "
+        "Knowledge (1890), the Jewish Encyclopedia (1901-1906), McClintock "
+        "and Strong's Cyclopaedia (1867-1887), and the New Schaff-Herzog "
+        "Encyclopedia (1908-1914). The `work` field groups volumes under "
+        "their work."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_encyclopedia_sources() -> list[EncyclopediaSourceInfo]:
+    return [
+        EncyclopediaSourceInfo(
+            id=r["source_id"],
+            work=r["work"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_encyclopedia_sources()
+    ]
+
+
+@app.get(
+    "/v1/encyclopedia",
+    response_model=EncyclopediaResponse,
+    tags=["study"],
+    summary="Encyclopedia lookup by term",
+    description=(
+        "Encyclopedia entries for one term (e.g. Eastern Church, Aaron; "
+        "case-insensitive). Omit `source` to get entries from every "
+        "encyclopedia that has the term, or pass a per-volume source_id or "
+        "a work name (concise_cyclopedia, jewish_encyclopedia, mcclintock, "
+        "schaff_herzog) to search that work's volumes. Every entry carries "
+        "its source's rights metadata."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_encyclopedia(
+    term: Annotated[
+        str,
+        Query(
+            description="Encyclopedia term or topic.",
+            examples=["Eastern Church", "Aaron"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description=(
+                "Encyclopedia source: a per-volume source_id or a work name. "
+                "Omit for all sources."
+            ),
+            examples=["schaff_herzog_vol4"],
+        ),
+    ] = None,
+) -> EncyclopediaResponse:
+    if not term or not term.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'term' is required and must not be blank.",
+        )
+    src = _encyclopedia_source_or_400(source)
+    rows = study.lookup_encyclopedia(term, src)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No encyclopedia entry for '{term.strip()}'"
+            + (f" in source '{src}'." if src else " in any encyclopedia source."),
+        )
+    return EncyclopediaResponse(
+        term=term.strip(),
+        entries=[_encyclopedia_entry(r) for r in rows],
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Sermons, theology, synonyms (Direct-10, Nov 14, 2026)
+# --------------------------------------------------------------------------- #
+
+
+def _sermon_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source not in study.SERMON_SOURCES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown sermon source '{source}'. "
+            f"Valid sources: {', '.join(study.SERMON_SOURCES)}.",
+        )
+    return source
+
+
+def _sermon_item(row: dict) -> SermonItem:
+    src = _study_sources().get(row["source_id"], {})
+    return SermonItem(
+        source=row["source_id"],
+        source_title=src.get("title", row["source_id"]),
+        ref_range=_commentary_range_display(
+            row["book"],
+            row["start_chapter"],
+            row["start_verse"],
+            row["end_chapter"],
+            row["end_verse"],
+        ),
+        title=row["title"],
+        text=row["text"],
+        truncated=False,
+        full_length=len(row["text"]),
+    )
+
+
+def _covering_sermons(
+    code: str, parsed, source_id: str | None
+) -> list[SermonItem]:
+    book_order, keys = _verse_keys(code, parsed)
+    seen: set[int] = set()
+    items: list[SermonItem] = []
+    for ch, v in keys:
+        # sermons.book_order is 1-based; everything else is 0-based.
+        rows = study.sermons_covering(book_order + 1, ch, v, source_id)
+        for row in rows:
+            if row["id"] not in seen:
+                seen.add(row["id"])
+                items.append(_sermon_item(row))
+    return items
+
+
+@app.get(
+    "/v1/sermons/sources",
+    response_model=list[SermonSourceInfo],
+    tags=["study"],
+    summary="Sermon sources and rights",
+    description=(
+        "Every sermon collection behind /v1/sermons: entry counts plus the "
+        "rights metadata each source requires, plus the tradition label "
+        "for each source. Both are public domain: Charles Simeon's Horae "
+        "Homileticae (21 vols., 1819-1833) and Robert Murray M'Cheyne's "
+        "Sermons (1863)."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_sermon_sources() -> list[SermonSourceInfo]:
+    return [
+        SermonSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_sermon_sources()
+    ]
+
+
+@app.get(
+    "/v1/sermons",
+    response_model=list[SermonItem],
+    tags=["study"],
+    summary="Sermons covering a reference",
+    description=(
+        "Full-text sermons whose verse range covers the requested "
+        "reference. A verse query also matches whole-chapter sermons. "
+        "Omit `source` to search both sermon collections "
+        "(Simeon, M'Cheyne)."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_sermons(
+    ref: Annotated[
+        str,
+        Query(
+            description="Bible reference.",
+            examples=["Genesis 1:26", "John 14:6"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description="Sermon source: simeon, mcheyne.",
+            examples=["simeon"],
+        ),
+    ] = None,
+    translation: Annotated[
+        str,
+        Query(description="Translation code.", examples=["BSB"]),
+    ] = DEFAULT_TRANSLATION,
+) -> list[SermonItem]:
+    code = _translation_or_400(translation)
+    src = _sermon_source_or_400(source)
+    parsed = _parse_or_400(ref, code)
+    return _covering_sermons(code, parsed, src)
+
+
+def _theology_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source not in study.THEOLOGY_SOURCES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown theology source '{source}'. "
+            f"Valid sources: {', '.join(study.THEOLOGY_SOURCES)}.",
+        )
+    return source
+
+
+def _theology_entry(row: dict) -> TheologyEntry:
+    return TheologyEntry(
+        title=row["title"],
+        volume=row["volume"],
+        text=row["text"],
+        source=TheologySourceRef(
+            id=row["source_id"],
+            title=row["source_title"],
+            rights=row["source_rights"],
+            attribution=row["source_attribution"],
+        ),
+    )
+
+
+@app.get(
+    "/v1/theology/sources",
+    response_model=list[TheologySourceInfo],
+    tags=["study"],
+    summary="Theology sources and rights",
+    description=(
+        "Every theology work behind /v1/theology: entry counts plus the "
+        "rights metadata each source requires, plus the tradition label "
+        "for each source. Both are public domain: The Fundamentals "
+        "(12 vols., 1910-1915) and A. A. Hodge's System of Theology "
+        "(1888) and Commentary on the Confession of Faith (1869)."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_theology_sources() -> list[TheologySourceInfo]:
+    return [
+        TheologySourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_theology_sources()
+    ]
+
+
+@app.get(
+    "/v1/theology",
+    response_model=TheologyResponse,
+    tags=["study"],
+    summary="Theology lookup by title",
+    description=(
+        "Theology entries whose title matches the query "
+        "(case-insensitive substring match, e.g. criticism, creation). "
+        "Omit `source` to search both theology works; pass `volume` to "
+        "restrict to one volume (\"1\"-\"12\" for The Fundamentals; "
+        "\"System of Theology\" or \"Commentary on the Confession of Faith\" "
+        "for A. A. Hodge). Every entry carries its source's rights metadata."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_theology(
+    q: Annotated[
+        str,
+        Query(
+            description="Title search terms.",
+            examples=["criticism", "creation"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description="Theology source: fundamentals, aa_hodge. "
+            "Omit for all sources.",
+            examples=["fundamentals"],
+        ),
+    ] = None,
+    volume: Annotated[
+        str | None,
+        Query(
+            description="Volume within the source, e.g. \"1\" or "
+            "\"System of Theology\". Omit for all volumes.",
+            examples=["1"],
+        ),
+    ] = None,
+) -> TheologyResponse:
+    if not q or not q.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'q' is required and must not be blank.",
+        )
+    src = _theology_source_or_400(source)
+    rows = study.lookup_theology(q, src, volume)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No theology entry matching '{q.strip()}'"
+            + (f" in source '{src}'." if src else " in any theology source."),
+        )
+    return TheologyResponse(
+        q=q.strip(),
+        entries=[_theology_entry(r) for r in rows],
+    )
+
+
+def _synonym_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source not in study.SYNONYM_SOURCES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown synonym source '{source}'. "
+            f"Valid sources: {', '.join(study.SYNONYM_SOURCES)}.",
+        )
+    return source
+
+
+def _synonym_entry(row: dict) -> SynonymEntry:
+    return SynonymEntry(
+        term=row["term"],
+        text=row["text"],
+        source=SynonymSourceRef(
+            id=row["source_id"],
+            title=row["source_title"],
+            rights=row["source_rights"],
+            attribution=row["source_attribution"],
+        ),
+    )
+
+
+@app.get(
+    "/v1/synonyms/sources",
+    response_model=list[SynonymSourceInfo],
+    tags=["study"],
+    summary="Synonym sources and rights",
+    description=(
+        "Every synonym work behind /v1/synonyms: entry counts plus the "
+        "rights metadata each source requires, plus the tradition label "
+        "for the source. Richard Chenevix Trench, Synonyms of the New "
+        "Testament (1901), public domain."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_synonym_sources() -> list[SynonymSourceInfo]:
+    return [
+        SynonymSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_synonym_sources()
+    ]
+
+
+@app.get(
+    "/v1/synonyms",
+    response_model=SynonymResponse,
+    tags=["study"],
+    summary="Synonym lookup by term",
+    description=(
+        "Synonym entries for one term (e.g. agapao, phileo; "
+        "case-insensitive substring match, since Trench's entries are "
+        "headed like \"§ xii. agapao / phileo — love\"). Omit `source` to "
+        "search every synonym source. Every entry carries its source's "
+        "rights metadata."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_synonyms(
+    term: Annotated[
+        str,
+        Query(
+            description="Synonym term (Greek word or English word).",
+            examples=["agapao", "love"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description="Synonym source: trench_synonyms. Omit for all sources.",
+            examples=["trench_synonyms"],
+        ),
+    ] = None,
+) -> SynonymResponse:
+    if not term or not term.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'term' is required and must not be blank.",
+        )
+    src = _synonym_source_or_400(source)
+    rows = study.lookup_synonyms(term, src)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No synonym entry for '{term.strip()}'"
+            + (f" in source '{src}'." if src else " in any synonym source."),
+        )
+    return SynonymResponse(
+        term=term.strip(),
+        entries=[_synonym_entry(r) for r in rows],
+    )
+
+
+# Church Fathers and creeds (CCEL-16, Nov 16, 2026)
+# --------------------------------------------------------------------------- #
+
+
+def _fathers_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source not in study.FATHERS_SOURCES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown fathers source '{source}'. "
+            f"Valid sources: {', '.join(study.FATHERS_SOURCES)}.",
+        )
+    return source
+
+
+def _fathers_entry(row: dict) -> FathersEntry:
+    return FathersEntry(
+        title=row["title"],
+        volume=row["volume"],
+        text=row["text"],
+        source=FathersSourceRef(
+            id=row["source_id"],
+            title=row["source_title"],
+            rights=row["source_rights"],
+            attribution=row["source_attribution"],
+        ),
+    )
+
+
+@app.get(
+    "/v1/fathers/sources",
+    response_model=list[FathersSourceInfo],
+    tags=["study"],
+    summary="Church Fathers sources and rights",
+    description=(
+        "Every Church Fathers collection behind /v1/fathers: entry counts "
+        "plus the rights metadata each source requires, plus the tradition "
+        "label for each source. Both are public domain: the Ante-Nicene "
+        "Fathers, English (10 vols., 1885-1886) and the Nicene and "
+        "Post-Nicene Fathers, English, Series I and II (28 vols., "
+        "1886-1900)."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_fathers_sources() -> list[FathersSourceInfo]:
+    return [
+        FathersSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_fathers_sources()
+    ]
+
+
+@app.get(
+    "/v1/fathers",
+    response_model=FathersResponse,
+    tags=["study"],
+    summary="Church Fathers lookup by title",
+    description=(
+        "Church Fathers entries whose title matches the query "
+        "(case-insensitive substring match, e.g. City of God, Confessions). "
+        "Omit `source` to search both collections; pass `volume` to "
+        "restrict to one volume (e.g. \"ANF Vol. I\", \"NPNF Series I, "
+        "Vol. II\"). Every entry carries its source's rights metadata."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_fathers(
+    q: Annotated[
+        str,
+        Query(
+            description="Title search terms.",
+            examples=["City of God", "Confessions"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description="Fathers source: anf, npnf. Omit for all sources.",
+            examples=["npnf"],
+        ),
+    ] = None,
+    volume: Annotated[
+        str | None,
+        Query(
+            description="Volume within the source, e.g. \"ANF Vol. I\" or "
+            "\"NPNF Series I, Vol. II\". Omit for all volumes.",
+            examples=["NPNF Series I, Vol. II"],
+        ),
+    ] = None,
+) -> FathersResponse:
+    if not q or not q.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'q' is required and must not be blank.",
+        )
+    src = _fathers_source_or_400(source)
+    rows = study.lookup_fathers(q, src, volume)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No fathers entry matching '{q.strip()}'"
+            + (f" in source '{src}'." if src else " in any fathers source."),
+        )
+    return FathersResponse(
+        q=q.strip(),
+        entries=[_fathers_entry(r) for r in rows],
+    )
+
+
+def _creeds_source_or_400(source: str | None) -> str | None:
+    if source is None:
+        return None
+    if source not in study.CREEDS_SOURCES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown creeds source '{source}'. "
+            f"Valid sources: {', '.join(study.CREEDS_SOURCES)}.",
+        )
+    return source
+
+
+def _creeds_entry(row: dict) -> CreedsEntry:
+    return CreedsEntry(
+        title=row["title"],
+        volume=row["volume"],
+        text=row["text"],
+        source=CreedsSourceRef(
+            id=row["source_id"],
+            title=row["source_title"],
+            rights=row["source_rights"],
+            attribution=row["source_attribution"],
+        ),
+    )
+
+
+@app.get(
+    "/v1/creeds/sources",
+    response_model=list[CreedsSourceInfo],
+    tags=["study"],
+    summary="Creeds and catechisms sources and rights",
+    description=(
+        "Every creeds collection behind /v1/creeds: entry counts plus the "
+        "rights metadata each source requires, plus the tradition label "
+        "for each source. All three are public domain: the Westminster "
+        "Standards (Confession of Faith 1647 + Larger and Shorter "
+        "Catechisms), the Heidelberg Catechism (1563) with Ursinus's "
+        "Commentary, and the ancient creeds (Apostles', Nicene, Athanasian, "
+        "Chalcedonian)."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def list_creeds_sources() -> list[CreedsSourceInfo]:
+    return [
+        CreedsSourceInfo(
+            id=r["source_id"],
+            title=r["title"],
+            rights=r["rights"],
+            rights_basis=r["rights_basis"],
+            attribution=r["attribution"],
+            tradition=r["tradition"],
+            tradition_label=r["tradition_label"],
+            sensitivity=r["sensitivity"],
+            entries=r["entries"],
+        )
+        for r in study.get_creeds_sources()
+    ]
+
+
+@app.get(
+    "/v1/creeds",
+    response_model=CreedsResponse,
+    tags=["study"],
+    summary="Creeds and catechisms lookup by title",
+    description=(
+        "Creeds entries whose title matches the query "
+        "(case-insensitive substring match, e.g. ten commandments, "
+        "Lord's prayer). Omit `source` to search all three collections; "
+        "pass `volume` to restrict to one volume (e.g. \"Larger "
+        "Catechism\", \"Heidelberg Catechism\", \"Apostles' Creed\"). Every "
+        "entry carries its source's rights metadata."
+    ),
+    dependencies=[Depends(require_api_key)],
+)
+def get_creeds(
+    q: Annotated[
+        str,
+        Query(
+            description="Title search terms.",
+            examples=["ten commandments", "Lord's prayer"],
+        ),
+    ],
+    source: Annotated[
+        str | None,
+        Query(
+            description="Creeds source: westminster, heidelberg, "
+            "ancient_creeds. Omit for all sources.",
+            examples=["westminster"],
+        ),
+    ] = None,
+    volume: Annotated[
+        str | None,
+        Query(
+            description="Volume within the source, e.g. \"Larger Catechism\" "
+            "or \"Apostles' Creed\". Omit for all volumes.",
+            examples=["Larger Catechism"],
+        ),
+    ] = None,
+) -> CreedsResponse:
+    if not q or not q.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query parameter 'q' is required and must not be blank.",
+        )
+    src = _creeds_source_or_400(source)
+    rows = study.lookup_creeds(q, src, volume)
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No creeds entry matching '{q.strip()}'"
+            + (f" in source '{src}'." if src else " in any creeds source."),
+        )
+    return CreedsResponse(
+        q=q.strip(),
+        entries=[_creeds_entry(r) for r in rows],
     )

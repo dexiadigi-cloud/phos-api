@@ -47,6 +47,12 @@ Health needs no key: `curl http://127.0.0.1:8000/health`.
 | GET | /v1/reading-plans/gospels-30/progress?start_date=2026-01-01 | yes | Completed days + percent |
 | GET | /v1/study?ref=Ps+23:1&translation=BSB | yes | One-call bundle: passage + TSK cross-refs (capped 25/verse) + commentary excerpts + rights |
 | GET | /v1/commentary?ref=Gen+1:1&source=jfb | yes | Full-text commentary entries covering a ref (MH, JFB, Barnes NT; whole-chapter comments match verses) |
+| GET | /v1/sermons/sources | yes | Sermon sources + entry counts + tradition labels (Simeon, M'Cheyne) |
+| GET | /v1/sermons?ref=Gen+1:26&source=simeon | yes | Full-text sermons covering a ref |
+| GET | /v1/theology/sources | yes | Theology sources + entry counts + tradition labels (Fundamentals, A. A. Hodge) |
+| GET | /v1/theology?q=criticism&source=fundamentals&volume=1 | yes | Theology entries by title match, optional source/volume filter |
+| GET | /v1/synonyms/sources | yes | Synonym sources + entry counts + tradition labels (Trench) |
+| GET | /v1/synonyms?term=agapao | yes | Synonym entries by term (substring match) |
 | GET | /v1/cross-refs?ref=Ps+23:1 | yes | TSK cross-references per verse, canonical order |
 | GET | /v1/devotional?date=2026-09-20&source=spurgeon | yes | Morning + evening devotional (Spurgeon or Daily Light); Feb 29 entry served only on real Feb 29 |
 | GET | /v1/prayer?office=morning&edition=1662 | yes | BCP Morning/Evening Prayer office as ordered liturgy blocks (1662 or 1928) |

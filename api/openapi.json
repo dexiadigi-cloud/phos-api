@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Phos (Dexia Bible API)",
-    "description": "A free public-domain Bible API. Serves BSB (default), KJV, WEB, and ASV scripture text with passage lookup, translation comparison, full-text search, a deterministic verse of the day, topic and mood discovery, guided reading plans with progress tracking, and public-domain study resources: commentaries (Matthew Henry, JFB, Barnes), Treasury of Scripture Knowledge cross-references, daily devotionals (Spurgeon, Daily Light), and Book of Common Prayer offices.\n\nAll served text is public domain; per-translation rights metadata is available at `GET /v1/translations`. Authenticate with a single API key in the `X-API-Key` header.",
+    "description": "A free public-domain Bible API. Serves BSB (default), KJV, WEB, and ASV scripture text with passage lookup, translation comparison, full-text search, a deterministic verse of the day, topic and mood discovery, guided reading plans with progress tracking, and public-domain study resources: commentaries (Matthew Henry, JFB, Barnes), Treasury of Scripture Knowledge cross-references, daily devotionals (Spurgeon, Daily Light), and Book of Common Prayer offices.\n\nAll served text is public domain; per-translation rights metadata is available at `GET /v1/translations`. Bible place data is OpenBible.info Bible Geocoding Data, CC BY 4.0 (see `GET /v1/places/sources`); proper-name data is STEPBible TIPNR, CC BY 4.0 (see `GET /v1/names/sources`); OpenBible topical verse references are CC BY 4.0 (see `GET /v1/topics/sources`); none of the three is public domain. Authenticate with a single API key in the `X-API-Key` header.",
     "version": "1.0.0"
   },
   "paths": {
@@ -21,6 +21,72 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Product home page (no auth required)",
+        "description": "A simple product page for Phos with links to the API reference, privacy policy, and terms of service. This endpoint does not require an API key.",
+        "operationId": "product_home__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Privacy policy (no auth required)",
+        "description": "The Phos privacy policy as an HTML page. This endpoint does not require an API key.",
+        "operationId": "privacy_policy_privacy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/terms": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Terms of service (no auth required)",
+        "description": "The Phos terms of service as an HTML page. This endpoint does not require an API key.",
+        "operationId": "terms_of_service_terms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -422,8 +488,79 @@
           "topics"
         ],
         "summary": "List curated topics",
-        "description": "The curated topic list (peace, anxiety, gratitude, ...), each with its description and the moods it speaks to. Fetch a topic's verses at GET /v1/topics/{topic_id}.",
+        "description": "The curated topic list (peace, anxiety, gratitude, ...), each with its description and the moods it speaks to. Fetch a topic's verses at GET /v1/topics/{topic_id}. Pass ?topic=<name> instead for the OpenBible topical verse references for one of the 77 curated OpenBible topics (e.g. ?topic=anxiety): verse references only, best-voted first, CC BY 4.0, no vote counts or scores, no verse text.",
         "operationId": "list_topics_v1_topics_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One of the 77 curated OpenBible topics, e.g. anxiety. When present, returns that topic's OpenBible verse references instead of the curated topic list.",
+              "examples": [
+                "anxiety"
+              ],
+              "title": "Topic"
+            },
+            "description": "One of the 77 curated OpenBible topics, e.g. anxiety. When present, returns that topic's OpenBible verse references instead of the curated topic list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TopicSummary"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/OpenBibleTopicsResponse"
+                    }
+                  ],
+                  "title": "Response List Topics V1 Topics Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topics/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Topical source and rights",
+        "description": "The topical data behind GET /v1/topics?topic=: OpenBible.info Topical Bible, CC BY 4.0, curated 77 topics only, with its attribution and the verse-reference count. Verse references only; no ESV verse text was ingested.",
+        "operationId": "list_topics_sources_v1_topics_sources_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -431,10 +568,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TopicSummary"
+                    "$ref": "#/components/schemas/OpenBibleTopicsSourceInfo"
                   },
                   "type": "array",
-                  "title": "Response List Topics V1 Topics Get"
+                  "title": "Response List Topics Sources V1 Topics Sources Get"
                 }
               }
             }
@@ -886,7 +1023,7 @@
           "study"
         ],
         "summary": "One-call study bundle",
-        "description": "The 'route here first' endpoint: the passage in full text, TSK cross-references per verse (capped at 25 per verse with a total count), and commentary excerpts from all eight commentary sources whose ranges cover the reference (whole-chapter comments included). All study texts are public domain; per-source rights metadata is in `sources`.",
+        "description": "The 'route here first' endpoint: the passage in full text, TSK cross-references per verse (capped at 25 per verse with a total count), and commentary excerpts from all eighteen commentary sources whose ranges cover the reference (whole-chapter comments included). All study texts are public domain; per-source rights metadata is in `sources`.",
         "operationId": "study_bundle_v1_study_get",
         "security": [
           {
@@ -955,7 +1092,7 @@
           "study"
         ],
         "summary": "Commentary entries covering a reference",
-        "description": "Full-text commentary entries whose verse range covers the requested reference. A verse query also matches whole-chapter comments. Omit `source` to search all eight commentaries (Matthew Henry, JFB, Barnes NT, Gill, Clarke, Calvin, Keil & Delitzsch, Treasury of David).",
+        "description": "Full-text commentary entries whose verse range covers the requested reference. A verse query also matches whole-chapter comments. Omit `source` to search all eighteen commentaries (Matthew Henry, JFB, Barnes NT, Gill, Clarke, Calvin, Keil & Delitzsch, Treasury of David, Expositor's Greek Testament, Poole, Barnes OT, Hodge on the Pauline Epistles, Ryle).",
         "operationId": "get_commentary_v1_commentary_get",
         "security": [
           {
@@ -991,13 +1128,13 @@
                   "type": "null"
                 }
               ],
-              "description": "Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david.",
+              "description": "Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david, egt, poole, barnes_ot, hodge_pauline, ryle.",
               "examples": [
                 "matthew_henry"
               ],
               "title": "Source"
             },
-            "description": "Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david."
+            "description": "Commentary source: matthew_henry, jfb, barnes_nt, gill, clarke, calvin, keil_delitzsch, treasury_of_david, egt, poole, barnes_ot, hodge_pauline, ryle."
           },
           {
             "name": "translation",
@@ -1151,14 +1288,14 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Devotional source: spurgeon, daily_light, my_utmost, practice_presence, or imitation_christ.",
+              "description": "Devotional source: spurgeon, daily_light, my_utmost, practice_presence, imitation_christ, or faiths_checkbook.",
               "examples": [
                 "spurgeon"
               ],
               "default": "spurgeon",
               "title": "Source"
             },
-            "description": "Devotional source: spurgeon, daily_light, my_utmost, practice_presence, or imitation_christ."
+            "description": "Devotional source: spurgeon, daily_light, my_utmost, practice_presence, imitation_christ, or faiths_checkbook."
           },
           {
             "name": "translation",
@@ -1440,7 +1577,7 @@
           "study"
         ],
         "summary": "Phos Intensive Verse Study: everything for one verse",
-        "description": "One-call composite for a single verse: the verse in up to four translations, the most important original-language words with their meanings, the top cross-references, commentary excerpts from all eight commentary sources, devotionals anchored to the verse (or nearby), and a related prayer from the Book of Common Prayer. Interlinear word data: STEPBible TAGNT/TAHOT and STEPBible lexicon definitions are used under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); full attribution in `sources` and `rights_note`.",
+        "description": "One-call composite for a single verse: the verse in up to four translations, the most important original-language words with their meanings, the top cross-references, commentary excerpts from all eighteen commentary sources, devotionals anchored to the verse (or nearby), and a related prayer from the Book of Common Prayer. Interlinear word data: STEPBible TAGNT/TAHOT and STEPBible lexicon definitions are used under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); full attribution in `sources` and `rights_note`.",
         "operationId": "verse_study_v1_verse_study__book___chapter___verse__get",
         "security": [
           {
@@ -1623,7 +1760,7 @@
           "study"
         ],
         "summary": "Dictionary sources and rights",
-        "description": "Every Bible dictionary behind /v1/dictionary: entry counts plus the rights metadata each source requires. All four are public domain: Easton's (1897), ISBE 1915, Nave's Topical Bible (1896), and Torrey's New Topical Textbook (1897).",
+        "description": "Every Bible dictionary behind /v1/dictionary: entry counts plus the rights metadata each source requires, plus the tradition label for each source. All seven are public domain: Easton's (1897), Hitchcock's (1869), ISBE 1915, Nave's Topical Bible (1896), Smith's (1884), Torrey's New Topical Textbook (1897), and Webster's (1913).",
         "operationId": "list_dictionary_sources_v1_dictionary_sources_get",
         "responses": {
           "200": {
@@ -1648,13 +1785,44 @@
         ]
       }
     },
+    "/v1/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "All study sources with tradition labels",
+        "description": "Every study resource behind the API, with its tradition label and sensitivity: general, opt-in (Catholic devotionals, Anglican liturgy), context-only (Jewish reference shelf and Jewish Encyclopedia, background only), or secular (Webster 1913, vocabulary only). Labels describe the author's or editor's tradition, or the character of the work for non-doctrinal references.",
+        "operationId": "list_sources_v1_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Sources V1 Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/v1/dictionary": {
       "get": {
         "tags": [
           "study"
         ],
         "summary": "Dictionary lookup by term",
-        "description": "Dictionary entries for one term (e.g. Aaron, Faith; case-insensitive). Omit `source` to get entries from every dictionary that has the term. Every entry carries its source's rights metadata.",
+        "description": "Dictionary entries for one term (e.g. Aaron, Faith; case-insensitive). Omit `source` to get entries from every dictionary that has the term. Every entry carries its source's rights metadata. Abbott-Smith entries also match on their verified Greek headword: a query in real Greek (e.g. \u1f08\u03b1\u03c1\u03ce\u03bd, with or without accents, any case) finds the entry, and the response carries `greek_term` (null for other sources and for Abbott-Smith rows whose Greek is unverified).",
         "operationId": "get_dictionary_v1_dictionary_get",
         "security": [
           {
@@ -1706,6 +1874,948 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DictionaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/places/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Place source and rights",
+        "description": "The Bible place data behind /v1/places: OpenBible.info Bible Geocoding Data, CC BY 4.0, with its attribution and the place count. No ODbL geometry was ingested.",
+        "operationId": "list_places_sources_v1_places_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlacesSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Places Sources V1 Places Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/places": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Bible places by verse or by name",
+        "description": "Places named in one verse (?verse=John 3:16), or places whose ancient or modern name contains the query (?name=Jerusalem). Pass exactly one of `verse` and `name`. A verse range resolves to its first verse. Coordinates are present only for high and medium confidence identifications (OpenBible score >= 300); low-confidence places return null coordinates, never a guessed point. Disambiguated names print as stored (Bethlehem 1 is the Judean Bethlehem, Bethlehem 2 the Galilean one), so prefer ?verse= when the verse is known. Every place carries its CC BY 4.0 source and attribution.",
+        "operationId": "get_places_v1_places_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verse",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One verse reference, e.g. John 3:16.",
+              "examples": [
+                "John 3:16"
+              ],
+              "title": "Verse"
+            },
+            "description": "One verse reference, e.g. John 3:16."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Place name or part of one, e.g. Jerusalem.",
+              "examples": [
+                "Jerusalem"
+              ],
+              "title": "Name"
+            },
+            "description": "Place name or part of one, e.g. Jerusalem."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/names/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Proper-name source and rights",
+        "description": "The proper-name data behind /v1/names: STEPBible TIPNR, CC BY 4.0, with its attribution and the name count. Only the structured part was ingested (name forms, Strong numbers, verse references, family links); the AI-written descriptions were excluded.",
+        "operationId": "list_names_sources_v1_names_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NamesSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Names Sources V1 Names Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/names": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Bible proper names by verse or by name",
+        "description": "Proper names (individual people, places, things) named in one verse (?verse=Exodus 4:14), or names whose name or name form contains the query (?name=Aaron). Pass exactly one of `verse` and `name`. A verse range resolves to its first verse. Each name carries its kind, Strong numbers, name forms, family links (parents, siblings, partners, offspring for people), and its CC BY 4.0 source and attribution. No prose descriptions are served: TIPNR's brief / short / article descriptions were not ingested.",
+        "operationId": "get_names_v1_names_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verse",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One verse reference, e.g. Exodus 4:14.",
+              "examples": [
+                "Exodus 4:14"
+              ],
+              "title": "Verse"
+            },
+            "description": "One verse reference, e.g. Exodus 4:14."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Proper name or part of one, e.g. Aaron.",
+              "examples": [
+                "Aaron"
+              ],
+              "title": "Name"
+            },
+            "description": "Proper name or part of one, e.g. Aaron."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/encyclopedia/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Encyclopedia sources and rights",
+        "description": "Every encyclopedia volume behind /v1/encyclopedia: entry counts plus the rights metadata each source requires. Four public-domain works, 35 per-volume sources: Sanford's Concise Cyclopedia of Religious Knowledge (1890), the Jewish Encyclopedia (1901-1906), McClintock and Strong's Cyclopaedia (1867-1887), and the New Schaff-Herzog Encyclopedia (1908-1914). The `work` field groups volumes under their work.",
+        "operationId": "list_encyclopedia_sources_v1_encyclopedia_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EncyclopediaSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Encyclopedia Sources V1 Encyclopedia Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/encyclopedia": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Encyclopedia lookup by term",
+        "description": "Encyclopedia entries for one term (e.g. Eastern Church, Aaron; case-insensitive). Omit `source` to get entries from every encyclopedia that has the term, or pass a per-volume source_id or a work name (concise_cyclopedia, jewish_encyclopedia, mcclintock, schaff_herzog) to search that work's volumes. Every entry carries its source's rights metadata.",
+        "operationId": "get_encyclopedia_v1_encyclopedia_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Encyclopedia term or topic.",
+              "examples": [
+                "Eastern Church",
+                "Aaron"
+              ],
+              "title": "Term"
+            },
+            "description": "Encyclopedia term or topic."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Encyclopedia source: a per-volume source_id or a work name. Omit for all sources.",
+              "examples": [
+                "schaff_herzog_vol4"
+              ],
+              "title": "Source"
+            },
+            "description": "Encyclopedia source: a per-volume source_id or a work name. Omit for all sources."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncyclopediaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sermons/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Sermon sources and rights",
+        "description": "Every sermon collection behind /v1/sermons: entry counts plus the rights metadata each source requires, plus the tradition label for each source. Both are public domain: Charles Simeon's Horae Homileticae (21 vols., 1819-1833) and Robert Murray M'Cheyne's Sermons (1863).",
+        "operationId": "list_sermon_sources_v1_sermons_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SermonSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Sermon Sources V1 Sermons Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/sermons": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Sermons covering a reference",
+        "description": "Full-text sermons whose verse range covers the requested reference. A verse query also matches whole-chapter sermons. Omit `source` to search both sermon collections (Simeon, M'Cheyne).",
+        "operationId": "get_sermons_v1_sermons_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Bible reference.",
+              "examples": [
+                "Genesis 1:26",
+                "John 14:6"
+              ],
+              "title": "Ref"
+            },
+            "description": "Bible reference."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sermon source: simeon, mcheyne.",
+              "examples": [
+                "simeon"
+              ],
+              "title": "Source"
+            },
+            "description": "Sermon source: simeon, mcheyne."
+          },
+          {
+            "name": "translation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Translation code.",
+              "examples": [
+                "BSB"
+              ],
+              "default": "BSB",
+              "title": "Translation"
+            },
+            "description": "Translation code."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SermonItem"
+                  },
+                  "title": "Response Get Sermons V1 Sermons Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/theology/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Theology sources and rights",
+        "description": "Every theology work behind /v1/theology: entry counts plus the rights metadata each source requires, plus the tradition label for each source. Both are public domain: The Fundamentals (12 vols., 1910-1915) and A. A. Hodge's System of Theology (1888) and Commentary on the Confession of Faith (1869).",
+        "operationId": "list_theology_sources_v1_theology_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TheologySourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Theology Sources V1 Theology Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/theology": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Theology lookup by title",
+        "description": "Theology entries whose title matches the query (case-insensitive substring match, e.g. criticism, creation). Omit `source` to search both theology works; pass `volume` to restrict to one volume (\"1\"-\"12\" for The Fundamentals; \"System of Theology\" or \"Commentary on the Confession of Faith\" for A. A. Hodge). Every entry carries its source's rights metadata.",
+        "operationId": "get_theology_v1_theology_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Title search terms.",
+              "examples": [
+                "criticism",
+                "creation"
+              ],
+              "title": "Q"
+            },
+            "description": "Title search terms."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Theology source: fundamentals, aa_hodge. Omit for all sources.",
+              "examples": [
+                "fundamentals"
+              ],
+              "title": "Source"
+            },
+            "description": "Theology source: fundamentals, aa_hodge. Omit for all sources."
+          },
+          {
+            "name": "volume",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Volume within the source, e.g. \"1\" or \"System of Theology\". Omit for all volumes.",
+              "examples": [
+                "1"
+              ],
+              "title": "Volume"
+            },
+            "description": "Volume within the source, e.g. \"1\" or \"System of Theology\". Omit for all volumes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TheologyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/synonyms/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Synonym sources and rights",
+        "description": "Every synonym work behind /v1/synonyms: entry counts plus the rights metadata each source requires, plus the tradition label for the source. Richard Chenevix Trench, Synonyms of the New Testament (1901), public domain.",
+        "operationId": "list_synonym_sources_v1_synonyms_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SynonymSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Synonym Sources V1 Synonyms Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/synonyms": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Synonym lookup by term",
+        "description": "Synonym entries for one term (e.g. agapao, phileo; case-insensitive substring match, since Trench's entries are headed like \"\u00a7 xii. agapao / phileo \u2014 love\"). Omit `source` to search every synonym source. Every entry carries its source's rights metadata.",
+        "operationId": "get_synonyms_v1_synonyms_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Synonym term (Greek word or English word).",
+              "examples": [
+                "agapao",
+                "love"
+              ],
+              "title": "Term"
+            },
+            "description": "Synonym term (Greek word or English word)."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Synonym source: trench_synonyms. Omit for all sources.",
+              "examples": [
+                "trench_synonyms"
+              ],
+              "title": "Source"
+            },
+            "description": "Synonym source: trench_synonyms. Omit for all sources."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SynonymResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fathers/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Church Fathers sources and rights",
+        "description": "Every Church Fathers collection behind /v1/fathers: entry counts plus the rights metadata each source requires, plus the tradition label for each source. Both are public domain: the Ante-Nicene Fathers, English (10 vols., 1885-1886) and the Nicene and Post-Nicene Fathers, English, Series I and II (28 vols., 1886-1900).",
+        "operationId": "list_fathers_sources_v1_fathers_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FathersSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Fathers Sources V1 Fathers Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/fathers": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Church Fathers lookup by title",
+        "description": "Church Fathers entries whose title matches the query (case-insensitive substring match, e.g. City of God, Confessions). Omit `source` to search both collections; pass `volume` to restrict to one volume (e.g. \"ANF Vol. I\", \"NPNF Series I, Vol. II\"). Every entry carries its source's rights metadata.",
+        "operationId": "get_fathers_v1_fathers_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Title search terms.",
+              "examples": [
+                "City of God",
+                "Confessions"
+              ],
+              "title": "Q"
+            },
+            "description": "Title search terms."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fathers source: anf, npnf. Omit for all sources.",
+              "examples": [
+                "npnf"
+              ],
+              "title": "Source"
+            },
+            "description": "Fathers source: anf, npnf. Omit for all sources."
+          },
+          {
+            "name": "volume",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Volume within the source, e.g. \"ANF Vol. I\" or \"NPNF Series I, Vol. II\". Omit for all volumes.",
+              "examples": [
+                "NPNF Series I, Vol. II"
+              ],
+              "title": "Volume"
+            },
+            "description": "Volume within the source, e.g. \"ANF Vol. I\" or \"NPNF Series I, Vol. II\". Omit for all volumes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FathersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/creeds/sources": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Creeds and catechisms sources and rights",
+        "description": "Every creeds collection behind /v1/creeds: entry counts plus the rights metadata each source requires, plus the tradition label for each source. All three are public domain: the Westminster Standards (Confession of Faith 1647 + Larger and Shorter Catechisms), the Heidelberg Catechism (1563) with Ursinus's Commentary, and the ancient creeds (Apostles', Nicene, Athanasian, Chalcedonian).",
+        "operationId": "list_creeds_sources_v1_creeds_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CreedsSourceInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Creeds Sources V1 Creeds Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/creeds": {
+      "get": {
+        "tags": [
+          "study"
+        ],
+        "summary": "Creeds and catechisms lookup by title",
+        "description": "Creeds entries whose title matches the query (case-insensitive substring match, e.g. ten commandments, Lord's prayer). Omit `source` to search all three collections; pass `volume` to restrict to one volume (e.g. \"Larger Catechism\", \"Heidelberg Catechism\", \"Apostles' Creed\"). Every entry carries its source's rights metadata.",
+        "operationId": "get_creeds_v1_creeds_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Title search terms.",
+              "examples": [
+                "ten commandments",
+                "Lord's prayer"
+              ],
+              "title": "Q"
+            },
+            "description": "Title search terms."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Creeds source: westminster, heidelberg, ancient_creeds. Omit for all sources.",
+              "examples": [
+                "westminster"
+              ],
+              "title": "Source"
+            },
+            "description": "Creeds source: westminster, heidelberg, ancient_creeds. Omit for all sources."
+          },
+          {
+            "name": "volume",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Volume within the source, e.g. \"Larger Catechism\" or \"Apostles' Creed\". Omit for all volumes.",
+              "examples": [
+                "Larger Catechism"
+              ],
+              "title": "Volume"
+            },
+            "description": "Volume within the source, e.g. \"Larger Catechism\" or \"Apostles' Creed\". Omit for all volumes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreedsResponse"
                 }
               }
             }
@@ -1978,6 +3088,201 @@
         ],
         "title": "CompareVerse"
       },
+      "CreedsEntry": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Q. 100: What special things are we to consider in the ten commandments?"
+            ]
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume",
+            "examples": [
+              "Larger Catechism"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "..."
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/CreedsSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "source"
+        ],
+        "title": "CreedsEntry"
+      },
+      "CreedsResponse": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "title": "Q",
+            "examples": [
+              "ten commandments"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CreedsEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q",
+          "entries"
+        ],
+        "title": "CreedsResponse"
+      },
+      "CreedsSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "westminster"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Westminster Standards: Confession of Faith (1647) + Larger and Shorter Catechisms"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "presbyterian"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Presbyterian (Westminster Standards)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              336
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "CreedsSourceInfo"
+      },
+      "CreedsSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "westminster"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Westminster Standards: Confession of Faith (1647) + Larger and Shorter Catechisms"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights"
+        ],
+        "title": "CreedsSourceRef"
+      },
       "CrossRefVerse": {
         "properties": {
           "chapter": {
@@ -2152,6 +3457,21 @@
           },
           "source": {
             "$ref": "#/components/schemas/DictionarySourceRef"
+          },
+          "greek_term": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greek Term",
+            "description": "Verified Greek headword, Abbott-Smith only (merged Nov 18, 2026 from fresh Tesseract grc OCR + djvu re-parse). Null for every other dictionary source and for Abbott-Smith rows whose Greek is still unverified.",
+            "examples": [
+              "\u1f08\u03b1\u03c1\u03ce\u03bd"
+            ]
           }
         },
         "type": "object",
@@ -2231,6 +3551,27 @@
             ],
             "title": "Attribution"
           },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "evangelical"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Evangelical, interdenominational (ed. James Orr)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
           "entries": {
             "type": "integer",
             "title": "Entries",
@@ -2244,6 +3585,9 @@
           "id",
           "title",
           "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
           "entries"
         ],
         "title": "DictionarySourceInfo"
@@ -2290,6 +3634,390 @@
           "rights"
         ],
         "title": "DictionarySourceRef"
+      },
+      "EncyclopediaEntry": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term",
+            "examples": [
+              "Eastern Church"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "The Eastern Church..."
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/EncyclopediaSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "text",
+          "source"
+        ],
+        "title": "EncyclopediaEntry"
+      },
+      "EncyclopediaResponse": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term",
+            "examples": [
+              "Eastern Church"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EncyclopediaEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "entries"
+        ],
+        "title": "EncyclopediaResponse"
+      },
+      "EncyclopediaSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "schaff_herzog_vol4"
+            ]
+          },
+          "work": {
+            "type": "string",
+            "title": "Work",
+            "examples": [
+              "schaff_herzog"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IV"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "reformed"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Reformed"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              829
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "work",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "EncyclopediaSourceInfo"
+      },
+      "EncyclopediaSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "schaff_herzog_vol4"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "New Schaff-Herzog Encyclopedia of Religious Knowledge, Vol. IV"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights"
+        ],
+        "title": "EncyclopediaSourceRef"
+      },
+      "FathersEntry": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The City of God, Book I \u2014 Chapter 1 \u2014 Of the Adversaries of the Name of Christ, Whom the Barbarians for Christ's Sake Spared When They Stormed the City"
+            ]
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume",
+            "examples": [
+              "NPNF Series I, Vol. II"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "..."
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/FathersSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "source"
+        ],
+        "title": "FathersEntry"
+      },
+      "FathersResponse": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "title": "Q",
+            "examples": [
+              "City of God"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/FathersEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q",
+          "entries"
+        ],
+        "title": "FathersResponse"
+      },
+      "FathersSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "anf"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Ante-Nicene Fathers, English (10 vols., 1885-1886)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "non-denominational"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Early Church (ante-Nicene Fathers)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              6770
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "FathersSourceInfo"
+      },
+      "FathersSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "anf"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Ante-Nicene Fathers, English (10 vols., 1885-1886)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights"
+        ],
+        "title": "FathersSourceRef"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2585,6 +4313,21 @@
             "title": "Morphology",
             "examples": [
               "PREP"
+            ]
+          },
+          "morphology_gloss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Morphology Gloss",
+            "description": "Plain-words expansion of `morphology` from the STEPBible morphology code tables (TEHMC/TEGMC, CC BY 4.0); null when the code has no expansion.",
+            "examples": [
+              "Preposition"
             ]
           },
           "lemma": {
@@ -2910,6 +4653,418 @@
         ],
         "title": "MoodTopicVerses"
       },
+      "NameSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "step_tipnr"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "STEPBible TIPNR (Translators Individualised Proper Names with all References)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "examples": [
+              "Proper names: STEP Bible (www.STEPBible.org), CC BY 4.0."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "attribution"
+        ],
+        "title": "NameSourceRef"
+      },
+      "NamesResponse": {
+        "properties": {
+          "verse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verse",
+            "examples": [
+              "Exodus 4:14"
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "examples": [
+              "Aaron"
+            ]
+          },
+          "names": {
+            "items": {
+              "$ref": "#/components/schemas/ProperName"
+            },
+            "type": "array",
+            "title": "Names"
+          },
+          "rights_note": {
+            "type": "string",
+            "title": "Rights Note",
+            "examples": [
+              "Proper names: STEP Bible (www.STEPBible.org), CC BY 4.0."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "names",
+          "rights_note"
+        ],
+        "title": "NamesResponse"
+      },
+      "NamesSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "step_tipnr"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "STEPBible TIPNR (Translators Individualised Proper Names with all References)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "non-denominational"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Non-denominational reference"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              4237
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "NamesSourceInfo"
+      },
+      "OpenBibleTopicSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "openbible_topical"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "OpenBible.info Topical Bible (curated 77 topics)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "examples": [
+              "Topical data: OpenBible.info (CC BY 4.0)."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "attribution"
+        ],
+        "title": "OpenBibleTopicSourceRef"
+      },
+      "OpenBibleTopicVerse": {
+        "properties": {
+          "verse_ref": {
+            "type": "string",
+            "title": "Verse Ref",
+            "examples": [
+              "Philippians 4:6-7"
+            ]
+          },
+          "book": {
+            "type": "string",
+            "title": "Book",
+            "examples": [
+              "Philippians"
+            ]
+          },
+          "chapter": {
+            "type": "integer",
+            "title": "Chapter",
+            "examples": [
+              4
+            ]
+          },
+          "verse": {
+            "type": "integer",
+            "title": "Verse",
+            "description": "First verse of the reference (range start).",
+            "examples": [
+              6
+            ]
+          },
+          "end_chapter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Chapter",
+            "description": "Range end chapter; null for a single verse.",
+            "examples": [
+              4
+            ]
+          },
+          "end_verse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Verse",
+            "description": "Range end verse; null for a single verse.",
+            "examples": [
+              7
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/OpenBibleTopicSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verse_ref",
+          "book",
+          "chapter",
+          "verse",
+          "source"
+        ],
+        "title": "OpenBibleTopicVerse"
+      },
+      "OpenBibleTopicsResponse": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic",
+            "examples": [
+              "anxiety"
+            ]
+          },
+          "verses": {
+            "items": {
+              "$ref": "#/components/schemas/OpenBibleTopicVerse"
+            },
+            "type": "array",
+            "title": "Verses",
+            "description": "Verse references for the topic, best-voted first. Vote counts and scores are not exposed; the order is the rank."
+          },
+          "rights_note": {
+            "type": "string",
+            "title": "Rights Note",
+            "examples": [
+              "Topical data: OpenBible.info (CC BY 4.0)."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "verses",
+          "rights_note"
+        ],
+        "title": "OpenBibleTopicsResponse"
+      },
+      "OpenBibleTopicsSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "openbible_topical"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "OpenBible.info Topical Bible (curated 77 topics)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "non-denominational"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Non-denominational reference"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              1112
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "OpenBibleTopicsSourceInfo"
+      },
       "PassageResponse": {
         "properties": {
           "ref": {
@@ -2949,6 +5104,295 @@
           "verses"
         ],
         "title": "PassageResponse"
+      },
+      "Place": {
+        "properties": {
+          "place_id": {
+            "type": "string",
+            "title": "Place Id",
+            "examples": [
+              "a15257a"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Jerusalem"
+            ]
+          },
+          "modern_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modern Name",
+            "examples": [
+              "Jerusalem"
+            ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude",
+            "examples": [
+              31.776667
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude",
+            "examples": [
+              35.234167
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence",
+            "examples": [
+              "high"
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "OpenBible adjusted identification score (1000 = certain). Coordinates are kept only when score >= 300.",
+            "examples": [
+              1000
+            ]
+          },
+          "place_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Type",
+            "examples": [
+              "settlement"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/PlaceSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place_id",
+          "name",
+          "modern_name",
+          "latitude",
+          "longitude",
+          "confidence",
+          "place_type",
+          "source"
+        ],
+        "title": "Place"
+      },
+      "PlaceSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "openbible_geo"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "OpenBible.info Bible Geocoding Data"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "examples": [
+              "Place data courtesy of OpenBible.info, licensed under CC BY 4.0."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "attribution"
+        ],
+        "title": "PlaceSourceRef"
+      },
+      "PlacesResponse": {
+        "properties": {
+          "verse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verse",
+            "examples": [
+              "John 3:16"
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "examples": [
+              "Jerusalem"
+            ]
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "rights_note": {
+            "type": "string",
+            "title": "Rights Note",
+            "examples": [
+              "Place data courtesy of OpenBible.info, licensed under CC BY 4.0."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "rights_note"
+        ],
+        "title": "PlacesResponse"
+      },
+      "PlacesSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "openbible_geo"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "OpenBible.info Bible Geocoding Data"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "CC BY 4.0"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "non-denominational"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Non-denominational reference"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              1342
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "PlacesSourceInfo"
       },
       "PlanDay": {
         "properties": {
@@ -3336,6 +5780,138 @@
         ],
         "title": "PrayerResponse"
       },
+      "ProperName": {
+        "properties": {
+          "name_id": {
+            "type": "string",
+            "title": "Name Id",
+            "examples": [
+              "Aaron@Exo.4.14-Heb=H0175"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Aaron"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "person, place, thing, or place+person.",
+            "examples": [
+              "person"
+            ]
+          },
+          "strong_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strong Numbers",
+            "examples": [
+              [
+                "G0002",
+                "H0175"
+              ]
+            ]
+          },
+          "name_forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Name Forms",
+            "examples": [
+              [
+                "Aaron"
+              ]
+            ]
+          },
+          "family_links": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Family Links",
+            "description": "Parents, siblings, partners, offspring for people; founder and people living there for places. Values are TIPNR UnifiedNames (name@first-ref=Strong), not prose.",
+            "examples": [
+              {
+                "offspring": [
+                  "Nadab@Exo.6.23-1Ch"
+                ],
+                "parents": [
+                  "Amram@Exo.6.18-1Ch",
+                  "Jochebed@Exo.6.20-Num"
+                ],
+                "partners": [
+                  "Elisheba@Exo.6.23"
+                ],
+                "siblings": [
+                  "Moses@Exo.2.10-Rev",
+                  "Miriam@Exo.15.20-Mic"
+                ]
+              }
+            ]
+          },
+          "openbible_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openbible Name",
+            "description": "TIPNR place's OpenBible name, for joining to the Phase 1 places table; null for people and things.",
+            "examples": [
+              "Bethlehem_1"
+            ]
+          },
+          "geo_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geo Area",
+            "examples": [
+              "Tribe of Judah"
+            ]
+          },
+          "tribe_nation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tribe Nation",
+            "examples": [
+              "Tribe of Levi"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/NameSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name_id",
+          "name",
+          "kind",
+          "strong_numbers",
+          "name_forms",
+          "family_links",
+          "source"
+        ],
+        "title": "ProperName"
+      },
       "RightsInfo": {
         "properties": {
           "status": {
@@ -3456,6 +6032,238 @@
         ],
         "title": "SearchResponse"
       },
+      "SermonItem": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "examples": [
+              "simeon"
+            ]
+          },
+          "source_title": {
+            "type": "string",
+            "title": "Source Title",
+            "examples": [
+              "Charles Simeon, Horae Homileticae (21 vols., 1819-1833)"
+            ]
+          },
+          "ref_range": {
+            "type": "string",
+            "title": "Ref Range",
+            "examples": [
+              "Genesis 1:26"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "examples": [
+              "Creation or Man"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "..."
+            ]
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "examples": [
+              false
+            ]
+          },
+          "full_length": {
+            "type": "integer",
+            "title": "Full Length",
+            "examples": [
+              7041
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "source_title",
+          "ref_range",
+          "title",
+          "text",
+          "truncated",
+          "full_length"
+        ],
+        "title": "SermonItem"
+      },
+      "SermonSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "simeon"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Charles Simeon, Horae Homileticae (21 vols., 1819-1833)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "anglican"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Anglican (evangelical)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              2340
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "SermonSourceInfo"
+      },
+      "SourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "gill"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "examples": [
+              "commentary"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "John Gill's Exposition of the Entire Bible (1763)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "baptist"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Baptist (Particular)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity"
+        ],
+        "title": "SourceInfo"
+      },
       "StudyResponse": {
         "properties": {
           "ref": {
@@ -3550,6 +6358,48 @@
             "examples": [
               "Public Domain"
             ]
+          },
+          "tradition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tradition",
+            "examples": [
+              "non-denominational"
+            ]
+          },
+          "tradition_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tradition Label",
+            "examples": [
+              "Non-denominational evangelical reference"
+            ]
+          },
+          "sensitivity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
           }
         },
         "type": "object",
@@ -3559,6 +6409,382 @@
           "rights"
         ],
         "title": "StudySourceRef"
+      },
+      "SynonymEntry": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term",
+            "examples": [
+              "\u00a7 xii. agapao / phileo \u2014 love"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "We have made no attempt to discriminate ..."
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SynonymSourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "text",
+          "source"
+        ],
+        "title": "SynonymEntry"
+      },
+      "SynonymResponse": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term",
+            "examples": [
+              "agapao"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SynonymEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "entries"
+        ],
+        "title": "SynonymResponse"
+      },
+      "SynonymSourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "trench_synonyms"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Richard Chenevix Trench, Synonyms of the New Testament (1901)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "anglican"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Anglican (linguistic reference)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              107
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "SynonymSourceInfo"
+      },
+      "SynonymSourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "trench_synonyms"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Richard Chenevix Trench, Synonyms of the New Testament (1901)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights"
+        ],
+        "title": "SynonymSourceRef"
+      },
+      "TheologyEntry": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "CHRIST AND CRITICISM"
+            ]
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume",
+            "examples": [
+              "1"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "..."
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/TheologySourceRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "source"
+        ],
+        "title": "TheologyEntry"
+      },
+      "TheologyResponse": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "title": "Q",
+            "examples": [
+              "criticism"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TheologyEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q",
+          "entries"
+        ],
+        "title": "TheologyResponse"
+      },
+      "TheologySourceInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "fundamentals"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Fundamentals: A Testimony to the Truth (12 vols., 1910-1915)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "rights_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "tradition": {
+            "type": "string",
+            "title": "Tradition",
+            "examples": [
+              "evangelical"
+            ]
+          },
+          "tradition_label": {
+            "type": "string",
+            "title": "Tradition Label",
+            "examples": [
+              "Evangelical (American fundamentalist, multi-author)"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "title": "Sensitivity",
+            "examples": [
+              "general"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "examples": [
+              102
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights",
+          "tradition",
+          "tradition_label",
+          "sensitivity",
+          "entries"
+        ],
+        "title": "TheologySourceInfo"
+      },
+      "TheologySourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "fundamentals"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "The Fundamentals: A Testimony to the Truth (12 vols., 1910-1915)"
+            ]
+          },
+          "rights": {
+            "type": "string",
+            "title": "Rights",
+            "examples": [
+              "Public Domain"
+            ]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "rights"
+        ],
+        "title": "TheologySourceRef"
       },
       "TopicDetail": {
         "properties": {
@@ -4079,6 +7305,21 @@
               "V-AAI-3S"
             ]
           },
+          "morphology_gloss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Morphology Gloss",
+            "description": "Plain-words expansion of `morphology` from the STEPBible morphology code tables (TEHMC/TEGMC, CC BY 4.0).",
+            "examples": [
+              "Verb Aorist Active Indicative 3rd Singular"
+            ]
+          },
           "lemma": {
             "anyOf": [
               {
@@ -4578,7 +7819,7 @@
     },
     {
       "name": "study",
-      "description": "Public-domain study resources: commentaries, cross-references, devotionals, prayer offices, memory packs."
+      "description": "Study resources: commentaries, cross-references, devotionals, prayer offices, memory packs, Bible places (OpenBible.info, CC BY 4.0), proper names (STEPBible TIPNR, CC BY 4.0), and OpenBible topical verse references (CC BY 4.0)."
     }
   ]
 }

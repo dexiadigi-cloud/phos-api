@@ -15,9 +15,15 @@ EXPECTED_COMMENTARY_COUNTS = {
 
 EXPECTED_DICT_COUNTS = {
     "easton": 3961,
+    "hitchcock": 2616,
     "isbe": 9349,
     "naves": 4726,
+    "smith": 4637,
     "torrey": 628,
+    "webster1913": 114699,
+    # 5,131 Round-4 rows + 625 recovered rows (Nov 18, 2026 djvu re-parse
+    # merge) - 198 false rows deleted Nov 18, 2026 (Jeremiah approved).
+    "abbott_smith": 5558,
 }
 
 

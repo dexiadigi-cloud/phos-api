@@ -1,9 +1,11 @@
 # Phos API: Coverage and Availability
 
-Honest statements of what the API contains. Every count below was read
-directly from the live databases (`data/scripture.db`, `data/study.db`)
-on 2026-09-20. Verse addresses and book numbering follow each source
-edition; they do not line up 1:1 across translations.
+Honest statements of what the API contains. Bible translation counts
+below were read directly from the live database (`data/scripture.db`)
+on 2026-09-20. Study resource counts were re-read from the live
+database (`data/study.db`) on 2026-12-02. Verse addresses and book
+numbering follow each source edition; they do not line up 1:1 across
+translations.
 
 ## Bible translations (data/scripture.db)
 
@@ -77,27 +79,51 @@ edition; they do not line up 1:1 across translations.
 
 ## Study resources (data/study.db)
 
-### Commentaries: 72,493 entries
+### Commentaries: 102,133 entries
 
 | Source | Entries | Coverage |
 |--------|---------|----------|
 | John Gill's Exposition (1763) | 32,036 | Whole Bible |
+| John Wesley's Notes (1765) | 17,886 | Whole Bible |
 | Adam Clarke's Commentary | 14,206 | Whole Bible |
-| Barnes' Notes | 7,354 | New Testament only (no faithful PD full-Bible transcription was found) |
+| Barnes' Notes (New Testament) | 7,354 | New Testament only (no faithful PD full-Bible transcription was found) |
 | Keil & Delitzsch, Commentary on the Old Testament | 6,324 | Old Testament; partial (see known gaps below) |
+| Expositor's Greek Testament | 5,810 | New Testament |
 | Matthew Henry's Complete Commentary | 5,387 | Whole Bible |
 | Calvin's Commentaries (Calvin Translation Society translation) | 4,972 | Partial (Calvin never covered the whole Bible) |
 | Jamieson, Fausset & Brown | 2,046 | Whole Bible |
+| MacLaren's Expositions of Holy Scripture | 1,559 | 61 books; no exposition of Song of Solomon, Joel, Obadiah, Nahum, Lamentations |
+| The Expositor's Bible | 1,418 | Discourses across the whole Bible (one row per discourse) |
+| Rashi on Genesis (Rosenbaum & Silbermann translation, 1929) | 1,027 | Genesis only (1,027 of 1,533 verses); Jewish reference, not Christian doctrinal commentary |
+| Matthew Poole's Annotations | 889 | Selected passages across the whole Bible |
+| J. C. Ryle's Expository Thoughts | 410 | The four Gospels |
+| Barnes' Notes (Old Testament, partial) | 270 | Job, Psalms, Isaiah, Daniel |
+| John Owen on Hebrews | 270 | Hebrews only |
 | Spurgeon's Treasury of David | 150 | Psalms only |
+| Trench, The Seven Churches of Asia | 67 | Revelation 2-3 |
+| Hodge on Romans, 2 Corinthians, Ephesians | 52 | Romans, 2 Corinthians, Ephesians |
 
-### Dictionaries: 18,664 entries (15,499 distinct terms)
+### Dictionaries: 146,174 entries (121,763 distinct terms)
 
 | Source | Entries |
 |--------|---------|
+| Webster's Revised Unabridged Dictionary (1913) | 114,699 |
 | International Standard Bible Encyclopaedia (1915) | 9,349 |
+| Abbott-Smith, Manual Greek Lexicon of the New Testament (1922) | 5,558 |
 | Nave's Topical Bible (1896) | 4,726 |
+| Smith's Bible Dictionary | 4,637 |
 | Easton's Illustrated Bible Dictionary (1897) | 3,961 |
+| Hitchcock's Bible Names Dictionary | 2,616 |
 | Torrey's New Topical Text Book (1897) | 628 |
+
+### Encyclopedias: 61,420 entries across 35 per-volume source_ids
+
+| Work | Entries | Volumes |
+|------|---------|---------|
+| McClintock & Strong, Cyclopaedia of Biblical, Theological, and Ecclesiastical Literature | 35,189 | 12 (10 volumes + 2 supplements) |
+| The Jewish Encyclopedia (1901-1906) | 13,949 | 12 |
+| Schaff-Herzog Encyclopedia of Religious Knowledge | 8,467 | 10 |
+| Schaff, Concise Cyclopedia of Religious Knowledge | 3,815 | 1 |
 
 ### Lexicon: 55,685 rows (27,081 Greek, 28,604 Hebrew)
 
@@ -138,12 +164,13 @@ pointing to `GET /v1/interlinear` for the variant-tradition readings.
 From the Treasury of Scripture Knowledge (CrossWire SWORD module v1.4,
 declared Public Domain).
 
-### Devotionals: 1,964 entries
+### Devotionals: 2,330 entries
 
 | Source | Entries | Structure |
 |--------|---------|-----------|
 | Bagster, Daily Light on the Daily Path (1875) | 732 | 366 days, morning and evening |
 | Spurgeon, Morning and Evening (1866) | 732 | 366 days, morning and evening |
+| Spurgeon, Faith's Checkbook | 366 | One entry per day |
 | Chambers, My Utmost for His Highest (original 1927 text) | 366 | One entry per day |
 | a Kempis, The Imitation of Christ (Benham translation) | 114 | One entry per day |
 | Brother Lawrence, The Practice of the Presence of God | 20 | One entry per day |

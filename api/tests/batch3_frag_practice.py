@@ -14,6 +14,11 @@ import random
 SOURCE = "practice_presence"
 ROW_COUNT = 20  # Preface + 4 Conversations + 15 Letters
 
+# Days with no verse anchor (Nov 17, 2026 anchor pass): the row's text
+# supports no clear single verse, so anchor_ref stays empty. All other
+# days must carry an anchor.
+UNANCHORED_DAYS = frozenset({1, 2, 4, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18})
+
 # Seeded spot-check days, drawn once with the batch seed.
 _seed_rng = random.Random(20260920)
 SEED_DAYS = sorted(_seed_rng.sample(range(1, ROW_COUNT + 1), 3))
@@ -61,7 +66,10 @@ def test_practice_presence_days_no_gaps(client, auth):
         assert body["source"] == SOURCE
         assert body["morning"] is not None
         assert body["evening"] is None  # single (morning) entries only
-        assert body["morning"]["anchor_ref"] == ""
+        if day in UNANCHORED_DAYS:
+            assert body["morning"]["anchor_ref"] == ""
+        else:
+            assert body["morning"]["anchor_ref"].strip()
         seen.append(body["day"])
     assert seen == list(range(1, ROW_COUNT + 1))
 

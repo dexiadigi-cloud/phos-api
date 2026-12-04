@@ -1,0 +1,198 @@
+baseline ok: 61424 rows; backup present
+[a] LEAVE (stub; Creed body + Athenagoras not in held raws) :: concise/Athanasian Creed
+    BEFORE: 113 chars: Athanasian Creed, the name given to that summary of belief, respecting the Persons of the Trinity, w
+    AFTER : unchanged; follow-up: HathiTrust 1902 p. 68, item pst.000015530332
+[b] REPLACE body with clean Emory 1890 article (90083-90119) :: concise/Mozley, James Bowling, D. D.
+    BEFORE: 7084 chars, interleaved Mosheim/Mosque/Mourning/Mozarabic
+    AFTER : 975 chars, ends: ...acles: Ruling Ideas in the Early Ages ; University Sermons; Essays, Historical and Theological (New York, 1878), 2 vols. (dehyphenated 7, Wistorical->Historical logged)
+[b] COMPLETE Mosheim tail at promise-to-re|tion join :: concise/Mosheim, Johann Lorenz von
+    BEFORE: 1597 chars, tail: ...ols., i2mo), and in the same year he was appointed by the Duke of Brunswick abbot of Marienthal, to which dignity and emolument the abbacy of Michaelstein was added in the following year. Mosheim was 
+    AFTER : 2125 chars, now reads: ...promise to remain in Helmstadt... died at Gottingen on the 9th of September, 1755...
+[c] RE-HEAD (body is the Muratorian Fragment/Canon article; body itself calls it 'Muratorian Canon', same document; Hilgenfeld refs present as HILGEN...) :: sh_vol8/MURATORIAH, ma'rfl'to'ri-an, CABOH
+    BEFORE: 20057 chars
+    AFTER : term=MURATORIAN FRAGMENT, 20066 chars
+[d] SPLIT at ENSTROEM head :: sh_vol12/WALDENSES
+    BEFORE: 97268 chars (Waldenses + Waldenstrom)
+    AFTER : WALDENSES kept 91889 chars; new WALDENSTROM, PAUL PETER 5371 chars
+[d] COMPLETE See-row (vol XII raw line 44108: WALDO, PETER. See Waldenses.) :: sh_vol12/WALDO, PETER
+    BEFORE: See Waldensbs.
+    AFTER : WALDO, PETER. See Waldenses.
+[e] LEAVE (appendix text not in any held raw) :: sh_vol12/AMERICAN WALDENSIAN AID SOCIETY (absent)
+    BEFORE: no row; head verified vol XII p. 549
+    AFTER : unchanged; follow-up: vol XII appendix p. 549 browser transcription
+[f-IBTS] APPEND missing LANGUET bibliography span (raw 69309-69312) :: sh_vol6/LANGUET, lan"g6', HUBERT
+    BEFORE: 3933 chars, ends: ... BeilBce S, pp. 434 Htq.. fi voLi.. Gotbs. ISAT-eD: 1. F. A.
+    AFTER : 4085 chars, ends: ...kurttirAiitctter BeriiAlenlatter and OmoihUct in FrankrtiA IseO-Tt. Halle. 1873.
+[f-IBTS] ADD missing LANIGAN, JOHN article (raw 69314-69339) :: sh_vol6/LANIGAN, JOHN (absent)
+    BEFORE: no row
+    AFTER : 1177 chars, Irish R.C., Cashel 1758 - Kingstown 1828
+[f-IBTS] DROP tail row (content now in LANGUET bib + LANIGAN article) :: sh_vol6/IBTS
+    BEFORE: 27 chars: IBTS.
+
+LAiriGAH, lan'i-gon.
+    AFTER : deleted
+[f-IKI2] APPEND Lippe bib tail + DROP tail row (raw 81598-81602; next head LIPSCOMB confirms parent) :: sh_vol6/LIPPE, lip'pe (LIPPE-DETMOLD)
+    BEFORE: 2199 chars
+    AFTER : 2266 chars; dropped IKI2: IKI2: J. Kniwn. ataat utid kaUiBlivlit JCirchs in Lippe. SluttEUl, lOOS.
+[f-JS1] APPEND Wright/Duval/DCB bib tail + RE-HEAD ANTIOCH + DROP tail :: sh_vol6/ISAAC OF AlinOCH
+    BEFORE: 2163 chars, truncated mid-bibliography
+    AFTER : ISAAC OF ANTIOCH, 2261 chars; JS1-G4. corrected to 351-364.; dropped JS1-G4: JS1-G4. Londan. 1864; R, Duval, LitUraturt fvria«u<. pp. 340-341, P»ria. 1000; DCB. iiL 265-266.
+[f-HBS] APPEND Margaret bib tail (raw to line 31289, Lichtenberger ESR viii 679) + DROP tail row :: sh_vol7/MARGARET OF NAVARRE
+    BEFORE: 9725 chars, ends: ... vnli., Lyona. 1&47: L-HrplamiKn. Psria.
+    AFTER : 11195 chars; dropped HBS-IH7: HBS-IH7. LoodoD. 1901: UchMnbeiver, BSR, viii, 679 Bqq.
+[f-ISST] LEAVE (parent unidentified) :: sh_vol7/ISST
+    BEFORE: 94 chars: ISST: A. Ku^nen. Ot Ciirfafintf can Itratl. Uaarlom. tSS». ICng. trunsl.. Thi Sc/wun . !43-aM.
+    AFTER : unchanged; needs parent article citing Kuenen, Religion of Israel (Haarlem) in vol VII
+[f-IWM] LEAVE (parent unidentified) :: sh_vol8/IWM
+    BEFORE: 108 chars: IWM: Kt.. in. 1020-29: Haucli. KD. iv. 29 sqq. A large litsmtun ia iuilicalcd in Hauck-HenoB, RE. xv. 13-14.
+    AFTER : unchanged; needs parent article citing Hauck KD iv 29 + RE xv 13-14
+[f-IWW] ADD missing OLIVETAN article (raw 40417-40456) + DROP duplicate bib tail row :: sh_vol8/OLIVETAN (absent)
+    BEFORE: no row
+    AFTER : 1942 chars, cousin of Calvin, French Bible Neuchatel 1535; dropped IWW: IWW: Lichtenbaaer.£,^R,iii. 186; Vigouroui. Duliiniiuirt. ii. 3363.
+[f-*HE] LEAVE (head cropped in scan; target valid in vol III) :: sh_vol12/*HE CHURCH
+    BEFORE: 16 chars: See Chubch Year.
+    AFTER : unchanged; raw line 78441 identical; needs print check for full head
+[f-IMS] LEAVE (parent article itself missing; attachment uncertain) :: sh_vol12/IMS
+    BEFORE: 46 chars: SybQ Wabui. Lijt of Mary Bakrr Eddy. New York,
+    AFTER : unchanged; needs vol XII appendix EDDY / SCIENCE, CHRISTIAN bib
+[g] INSERT Canalejas lead-in before Alfonso XIII address (vol XI raw lines 8615-8645) :: sh_vol11/SPAIN
+    BEFORE: 10479 chars, address at 6357
+    AFTER : 10847 chars, lead-in inserted
+[h] COMPLETE splinter (JE vol I raw line 55945) :: je_vol1/POSEN.
+    BEFORE: POSEN.
+    AFTER : POSEN. See Eger, Akiba, the Younger, of Posen.
+[h] COMPLETE truncated See-row tail :: je_vol1/AKIBA EGER THE YOUNGER, OF POSEN
+    BEFORE: AKIBA EGER THE YOUNGER, OF POSEN. See Eger, Akiba, the Younger, op
+    AFTER : AKIBA EGER THE YOUNGER, OF POSEN. See Eger, Akiba, the Younger, of Posen.
+[h] COMPLETE Apocrypha See-row + DROP its detached tail :: je_vol1/ANTEDILUVIANS, BOOK OF
+    BEFORE: ANTEDILUVIANS, BOOK OF. See Apoc
+    AFTER : ANTEDILUVIANS, BOOK OF. See Apocrypha.; dropped RYPHA.
+[h] DROP splinter (parent ABBA JOSE BEN DOSITAI complete ('See Jose, Abba,')) :: je_vol1/BEN DOSITAI.
+    BEFORE: 12 chars: BEN DOSITAI.
+    AFTER : deleted
+[h] DROP splinter (parent VITI-CULTURE. row (1,890 chars) already carries the full head) :: je_vol1/CULTURE.
+    BEFORE: 8 chars: CULTURE.
+    AFTER : deleted
+[h] DROP splinter (facing-column fragment; no vol I MOSES article belongs here (Moses falls in vol VIII); raw line 475 is front-matter) :: je_vol1/MOSES.
+    BEFORE: 6 chars: MOSES.
+    AFTER : deleted
+[h] DROP splinter (facing-column fragment of a CALENDAR head (raw line 7353)) :: je_vol1/ENDAR. K.
+    BEFORE: 9 chars: ENDAR. K.
+    AFTER : deleted
+[h] DROP splinter (standalone line inside demon discussion (raw ~17879); Shabriri material belongs under Demonology (vol IV), not vol I) :: je_vol1/SHABRIRI
+    BEFORE: 8 chars: SHABRIRI
+    AFTER : deleted
+[h] DROP splinter (facing-column fragment between ABRAHAM IBN BOLAT and ABRAHAM BRODA BEN SAUL (alternate scan line 21446)) :: je_vol1/IIAM JHX.
+    BEFORE: 9 chars: IIAM JHX.
+    AFTER : deleted
+[h] DROP splinter (facing-column fragment; does not fit alphabetically between ACCO, ISAAC and ACCOMMODATION OF THE LAW) :: je_vol1/AC'HK.
+    BEFORE: 6 chars: AC'HK.
+    AFTER : deleted
+[h] DROP splinter (unidentifiable facing-column fragment; no hits in je01 or je01newy raws) :: je_vol1/TITUDK OF.
+    BEFORE: 10 chars: TITUDK OF.
+    AFTER : deleted
+[i] FILL head-only row from vol VI raw (92901-92923) :: je_vol6/IBN MIGAS, ABRAHAM BEN ISAAC
+    BEFORE: 28 chars
+    AFTER : 824 chars, Spanish physician, Constantinople, Kebod Elohim
+[j] APPEND missing LIST chunk (tail of p.105448 page, raw 106200-106986) :: je_vol9/LIST OF PERIODICALS
+    BEFORE: absent from staging row (0-2% token overlap)
+    AFTER : chunk chars 2706, starts: 2 ^ ® u ■O pC S "S^ .*.— a) X « CO It os £ Sol cot^Z ^ c a.* •2g|?= o S fc- P p be =^.S So?" ‘^•X' g
+[j] APPEND missing LIST chunk (tail of p.112294 page, raw 113700-114166) :: je_vol9/LIST OF PERIODICALS
+    BEFORE: absent from staging row (0-2% token overlap)
+    AFTER : chunk chars 1643, starts: fc, 'G ca © ©« »-5-:0^6c< a> G 2 C3 a. 2 X> G a p ^ 3 2 fcON^ c-g £ So3s& •2 G © O O o ■G fc- Ph © ©
+[j] APPEND missing LIST chunk (full p.114167 page, raw 114167-115794) :: je_vol9/LIST OF PERIODICALS
+    BEFORE: absent from staging row (0-2% token overlap)
+    AFTER : chunk chars 6690, starts: LIST OP PERIODICALS— Periodicals THE JEWISH ENCYCLOPEDIA e 0) ^ 0) ii ^ ffi •H- ftca 3-H- VI O'- er.
+[j] APPEND missing LIST chunk (full p.115795 page, raw 115795-116254) :: je_vol9/LIST OF PERIODICALS
+    BEFORE: absent from staging row (0-2% token overlap)
+    AFTER : chunk chars 1962, starts: LIST OF PERIODICALS— Periodicals THE JEWISH ENCYCLOPEDIA S' O Sg'g 2 > Sm ^ 2i sz ^ cS 'O'O J 3 >. i
+[j] APPEND missing LIST chunk (full p.116255 page, raw 116255-117040) :: je_vol9/LIST OF PERIODICALS
+    BEFORE: absent from staging row (0-2% token overlap)
+    AFTER : chunk chars 2950, starts: LIST OF PERIODICALS— ■periodicals THE JEWISH ENCYCLOPEDIA C 2'^ » a; .•s:^ c Q eg I '/) — cc . c S ^
+[j] LIST total: 12 headed pages, 7 present, 5 chunks appended :: je_vol9/LIST OF PERIODICALS
+    BEFORE: 44,926 chars before
+    AFTER : 60882 chars after
+[l] ADD John the Apostle (raw 163014-163520) :: mc_vol4/John the Apostle (absent)
+    BEFORE: no row
+    AFTER : 25288 chars, starts: John (Iwavvric) the Apostle, and brother of the apostle James " the greater" (Matt, iv, 21 ; x, 2 ; Mark i, 19 (dehyphenated 85)
+[l] ADD JOHN, SECOND AND THIRD EPISTLES OF (raw 164941-165239) :: mc_vol4/JOHN, SECOND AND THIRD EPISTLES OF (absent)
+    BEFORE: no row
+    AFTER : 14776 chars, starts: JOHN, SECOND AND THIRD EPISTLES OF. The title catholic does not properly belong to the 2d and 3d Epistles. It  (dehyphenated 54)
+[l] ADD John the Baptist (raw 165242-167475) :: mc_vol4/John the Baptist (absent)
+    BEFORE: no row
+    AFTER : 106931 chars, starts: John the Baptist {'lajdpvTjg 6 j3a7rTi(TTi]g, or simply 'lujdvvr]c, when the reference is clear, as in Matt, i (dehyphenated 415)
+[l] ADD John of Gischala (raw 167476-167675) :: mc_vol4/John of Gischala (absent)
+    BEFORE: no row
+    AFTER : 8935 chars, starts: John of Gischala, son of Levi, named after his native place [see Gischala], was one of the most celebrated lea (dehyphenated 29)
+[m] LEAVE (home unidentified) :: mc_vol4/Jerusalem (rowid 33313)
+    BEFORE: 296 chars: Jerusalem (1 Chron. ^ in, 18), B.C. probably cir. 588. | (comp. Frankel, Monatsschrift [1852. p. 201 sq.]) " "
+
+He
+
+I
+
+died about A.D. 70. For details
+    AFTER : unchanged; needs home article (1 Chron iii, 18; d. ~A.D. 70; Jochanan of Gischala xref)
+[n] REPLACE truncated French article (raw 160984-161744) :: mc_vol10/WESLEYAN CONFERENCE, French
+    BEFORE: 1425 chars, ends: ...onversion. This awakened sympathy, and the people desired information.
+    AFTER : 16754 chars, ends before Irish head (161745)
+[n] COMPLETE British See-row (raw line 160979-160980) :: mc_vol10/WESLEYAN CONFERENCE, British
+    BEFORE: WESLEYAN CONFERENCE, British. See Wes-
+    AFTER : WESLEYAN CONFERENCE, British. See WESLEYANS.
+[n] VERIFY Irish complete (no change; tail matches raw 165865) :: mc_vol10/WESLEYAN CONFERENCE, Irish
+    BEFORE: 85454 chars
+    AFTER : unchanged
+[o] ADD Wesley, John (1) (raw 159016-159037; 1670 death, not 1680) :: mc_vol10/Wesley, John (1) (absent)
+    BEFORE: no row
+    AFTER : 1170 chars, ends: ... Application was made to bury him in the Church at Preston, but permission was refused by the vicar,
+[o] SPLIT Bartholomew paragraph out of Wesley intro (1680 belongs to Bartholomew, great-grandfather; John (1) died about 1670) :: mc_vol10/Wesley
+    BEFORE: 1235 chars (intro + Bartholomew)
+    AFTER : intro kept 679 chars; new Wesley, Bartholomew 553 chars
+[p] RE-HEAD (Protestant theologian, Osnabruck, Aug. 19, 1809) :: mc_supp2/Abeken, Heinbicr
+    BEFORE: 770 chars
+    AFTER : term=Abeken, Heinrich
+[p] RE-HEAD (Prot. Episcopal minister, Philadelphia 1822, son of Rev. James Abercrombie) :: mc_supp2/Aberorombie, Richard Maso.v, D.D.
+    BEFORE: 740 chars
+    AFTER : term=Abercrombie, Richard Mason, D.D.
+[p] RE-HEAD (body gives variant Abemethie; Scotch prelate, Edinburgh, laureated 1587) :: mc_supp2/Abemethy
+    BEFORE: 835 chars
+    AFTER : term=Abernethy, John, D.D.
+[p] RE-HEAD (English poetess, daughter of Benjamin Flower, Harlow, Feb. 22, 1805) :: mc_supp2/Adamfl, Mrs, Sarah Flo'v^er
+    BEFORE: 726 chars
+    AFTER : term=Adams, Sarah Flower
+[p] RE-HEAD (Dominican, flourished ~1278, contemporary of Albertus Magnus and Aquinas) :: mc_supp2/A^dilis A LBsannA
+    BEFORE: 1333 chars
+    AFTER : term=Aegidius of Lessines
+[p] RE-HEAD (Byzantine historian, Myrina in Aeolis, ~536/537, Alexandria, Constantinople after 554) :: mc_supp2/Agathiao
+    BEFORE: 494 chars
+    AFTER : term=Agathias
+[p] RE-HEAD (Jesuit, Zusmarshausen, Augsburg, July 31, 1661, entered Society 1677) :: mc_supp2/Agrloola, Ignatius
+    BEFORE: 557 chars
+    AFTER : term=Agricola, Ignatius
+[p] RE-HEAD (veteran Methodist Episcopal minister, Campbell County, Va., Sept. 1, 1790 (note: row sits after Alton, before Alberti; position pre-jumbled)) :: mc_supp2/Akera, Prrut, D.D.
+    BEFORE: 1037 chars
+    AFTER : term=Akers, Peter, D.D.
+[p] RE-HEAD (Rhode Island 1748, went to Nova Scotia 1760) :: mc_supp2/AUine, Hrmrt
+    BEFORE: 2135 chars
+    AFTER : term=Alline, Henry
+[p] RE-HEAD (learned Maronite family: Giuseppe Simone, Stefano Evodio, Giuseppe Luigi) :: mc_supp2/ABsemani
+    BEFORE: 648 chars
+    AFTER : term=Assemani
+
+=== POST-WRITE CHECKS ===
+integrity: ok
+rows: 61424 -> 61419 (delta -5)
+  concise_cyclopedia: 3814
+  schaff_herzog_vol6: 677
+  schaff_herzog_vol7: 556
+  schaff_herzog_vol8: 660
+  schaff_herzog_vol11: 510
+  schaff_herzog_vol12: 658
+  jewish_encyclopedia_vol1: 1332
+  jewish_encyclopedia_vol6: 1471
+  jewish_encyclopedia_vol9: 1030
+  mcclintock_vol4: 2059
+  mcclintock_vol10: 2325
+  mcclintock_supp2: 7085
+
+LOG ENTRIES: 57
