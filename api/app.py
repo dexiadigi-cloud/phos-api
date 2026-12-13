@@ -90,14 +90,36 @@ def _verse_int(row: dict) -> dict:
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
+def _load_json_data(name: str) -> dict:
+    """Load a bundled JSON data file from api/data/.
+
+    These files must ship inside the deployed image (see Dockerfile).
+    If one is missing or unreadable, fail with a clear 503 naming the
+    file instead of an unhandled 500: that is exactly how the Oct 26,
+    2026 live defect presented (plans/topics/moods 500, /health green)
+    when the deployed image lacked api/data/*.json.
+    """
+    path = DATA_DIR / name
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Bundled data file '{name}' is missing or unreadable "
+                "in this deployment. The image must include api/data/."
+            ),
+        ) from exc
+
+
 @lru_cache(maxsize=1)
 def _topics_data() -> dict:
-    return json.loads((DATA_DIR / "topics.json").read_text())
+    return _load_json_data("topics.json")
 
 
 @lru_cache(maxsize=1)
 def _plans_data() -> dict:
-    return json.loads((DATA_DIR / "plans.json").read_text())
+    return _load_json_data("plans.json")
 
 
 def _topic_or_404(topic_id: str) -> dict:
