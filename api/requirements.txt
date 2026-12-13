@@ -1,4 +1,8 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-httpx>=0.27
-pytest>=8.0
+# Pinned to the exact tested versions (api/.venv, Dec 12, 2026).
+# Unpinned ranges let Cloud Build install a newer FastAPI than tested,
+# which removed the openapi_version kwarg and crashed startup
+# (revision phos-00009-sjm, Dec 12, 2026). Bump deliberately, with tests.
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+httpx==0.28.1
+pytest==9.1.1

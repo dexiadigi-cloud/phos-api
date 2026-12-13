@@ -407,7 +407,6 @@ class PlanProgressResponse(BaseModel):
 app = FastAPI(
     title="Phos (Dexia Bible API)",
     version="1.0.0",
-    openapi_version="3.1.0",
     description=(
         "A free public-domain Bible API. Serves BSB (default), KJV, WEB, and "
         "ASV scripture text with passage lookup, translation comparison, "
